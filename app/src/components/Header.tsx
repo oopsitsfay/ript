@@ -28,8 +28,8 @@ function Countdown({ closesAt, batchMs }: { closesAt: number; batchMs: number })
 function Stat({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`shrink-0 ${className}`}>
-      <div className="label text-[9.5px]">{label}</div>
-      <div className="mt-0.5 text-[13px]">{children}</div>
+      <div className="label text-[9px] leading-tight">{label}</div>
+      <div className="text-[12.5px] leading-tight">{children}</div>
     </div>
   );
 }
@@ -49,71 +49,77 @@ export function Header() {
   const lastFunding = funding[0];
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--color-line)] bg-white/70 backdrop-blur-xl">
-      <div className="flex h-14 items-center gap-3 px-3 md:gap-5 md:px-4">
-        <Link href="/" aria-label="Ript home" className="shrink-0">
-          <Logo size={20} />
-        </Link>
-        <div className="hidden shrink-0 items-center gap-2 border-l border-[var(--color-line)] pl-5 md:flex">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-[#9945ff] to-[#14f195] text-[10px] font-black text-black">S</span>
-          <span className="font-semibold">SOL-PERP</span>
-          {config && <span className="chip">{config.cluster}</span>}
-        </div>
-
-        <div className="flex min-w-0 flex-1 items-center gap-6 overflow-x-auto pr-2 [&::-webkit-scrollbar]:hidden">
-          <div className="shrink-0">
-            <div className="num text-lg leading-tight font-semibold">{usd(mark, 3)}</div>
-            {change !== null && (
-              <div className={`num text-[11px] ${change >= 0 ? "text-[var(--color-long)]" : "text-[var(--color-short)]"}`}>
-                {change >= 0 ? "+" : ""}
-                {change.toFixed(2)}% <span className="text-[var(--color-dim)]">{span >= 1 ? `${span}m` : ""}</span>
-              </div>
-            )}
+    <header className="pointer-events-none sticky top-0 z-20 pt-[max(10px,env(safe-area-inset-top))] pb-1">
+      <div className="mx-auto flex max-w-[1600px] items-center gap-2 px-3 md:gap-3">
+        <div className="glass-pill solid pointer-events-auto flex h-12 shrink-0 items-center gap-3 px-4">
+          <Link href="/" aria-label="Ript home" className="shrink-0">
+            <Logo size={20} />
+          </Link>
+          <div className="hidden shrink-0 items-center gap-2 border-l border-[var(--color-line-2)] pl-3 md:flex">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-[#9945ff] to-[#14f195] text-[10px] font-black text-black">S</span>
+            <span className="font-semibold">SOL-PERP</span>
+            {config && <span className="chip">{config.cluster}</span>}
           </div>
-          <span className="hidden font-semibold whitespace-nowrap sm:inline md:hidden">SOL-PERP</span>
-          <Stat label="Oracle" className="hidden md:block">
-            <span className="num text-[var(--color-mute)]">
-              {state?.oracle.source === "pyth" ? "Pyth " : ""}
-              {usd(state?.oracle.oracle ? BigInt(state.oracle.oracle) : null, 3)}
-            </span>
-            {override && <span className="ml-1 text-[var(--color-warn)]">override</span>}
-          </Stat>
-          <Stat label={`Batch #${batch?.batchId ?? "—"}`} className="hidden sm:block">
-            {batch ? <Countdown closesAt={batch.closesAt} batchMs={config?.batchMs ?? 1000} /> : "—"}
-          </Stat>
-          <Stat label="Orders in batch" className="hidden md:block">
-            <span className="num">
-              {batch?.orderCount ?? 0}
-              <span className="text-[var(--color-dim)]"> / min {batch?.minOrders ?? config?.minOrders ?? 3}</span>
-            </span>
-          </Stat>
-          <Stat label="Funding" className="hidden lg:block">
-            <span className="num text-[var(--color-mute)]">{lastFunding ? `${(Number(lastFunding.fundingPpm) / 1e4).toFixed(3)}%` : "0.000%"}</span>
-            <span className="text-[var(--color-dim)]"> / 10 batches</span>
-          </Stat>
-          <Stat label="Network" className="hidden md:block">
-            <span className="flex items-center gap-1.5">
-              <span className={`h-1.5 w-1.5 rounded-full ${wsConnected ? "pulse bg-[var(--color-long)]" : "bg-[var(--color-short)]"}`} />
-              <span className="text-[var(--color-mute)]">{wsConnected ? "live" : "offline"}</span>
-              <span className="num ml-1 text-[var(--color-mute)]">
-                nodes{" "}
-                {(state?.nodes ?? []).map((n) => (
-                  <span key={n.node} className={n.ok ? "text-[var(--color-long)]" : "text-[var(--color-short)]"}>
-                    {n.node}
-                  </span>
-                ))}
-                {state && nodesUp < 3 && <span className="text-[var(--color-short)]"> degraded</span>}
-              </span>
-            </span>
-          </Stat>
         </div>
 
-        <div className="shrink-0">
+        <div className="glass-pill solid c pointer-events-auto flex h-12 min-w-0 flex-1 items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-6 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden">
+            <div className="shrink-0">
+              <div className="num text-[15px] leading-tight font-semibold">{usd(mark, 3)}</div>
+              {change !== null && (
+                <div className={`num text-[10.5px] leading-tight ${change >= 0 ? "text-[var(--color-long)]" : "text-[var(--color-short)]"}`}>
+                  {change >= 0 ? "+" : ""}
+                  {change.toFixed(2)}% <span className="text-[var(--color-dim)]">{span >= 1 ? `${span}m` : ""}</span>
+                </div>
+              )}
+            </div>
+            <span className="hidden font-semibold whitespace-nowrap sm:inline md:hidden">SOL-PERP</span>
+            <Stat label="Oracle" className="hidden md:block">
+              <span className="num text-[var(--color-mute)]">
+                {state?.oracle.source === "pyth" ? "Pyth " : ""}
+                {usd(state?.oracle.oracle ? BigInt(state.oracle.oracle) : null, 3)}
+              </span>
+              {override && <span className="ml-1 text-[var(--color-warn)]">override</span>}
+            </Stat>
+            <Stat label={`Batch #${batch?.batchId ?? "—"}`} className="hidden sm:block">
+              {batch ? <Countdown closesAt={batch.closesAt} batchMs={config?.batchMs ?? 1000} /> : "—"}
+            </Stat>
+            <Stat label="Orders in batch" className="hidden md:block">
+              <span className="num">
+                {batch?.orderCount ?? 0}
+                <span className="text-[var(--color-dim)]"> / min {batch?.minOrders ?? config?.minOrders ?? 3}</span>
+              </span>
+            </Stat>
+            <Stat label="Funding" className="hidden lg:block">
+              <span className="num text-[var(--color-mute)]">{lastFunding ? `${(Number(lastFunding.fundingPpm) / 1e4).toFixed(3)}%` : "0.000%"}</span>
+              <span className="text-[var(--color-dim)]"> / 10 batches</span>
+            </Stat>
+            <Stat label="Network" className="hidden md:block">
+              <span className="flex items-center gap-1.5">
+                <span className={`h-1.5 w-1.5 rounded-full ${wsConnected ? "pulse bg-[var(--color-long)]" : "bg-[var(--color-short)]"}`} />
+                <span className="text-[var(--color-mute)]">{wsConnected ? "live" : "offline"}</span>
+                <span className="num ml-1 text-[var(--color-mute)]">
+                  nodes{" "}
+                  {(state?.nodes ?? []).map((n) => (
+                    <span key={n.node} className={n.ok ? "text-[var(--color-long)]" : "text-[var(--color-short)]"}>
+                      {n.node}
+                    </span>
+                  ))}
+                  {state && nodesUp < 3 && <span className="text-[var(--color-short)]"> degraded</span>}
+                </span>
+              </span>
+            </Stat>
+          </div>
+        </div>
+
+        <div className="glass-pill solid r pointer-events-auto flex h-12 shrink-0 items-center p-1.5">
           <WalletMultiButton />
         </div>
       </div>
       {state?.engine.halted && (
-        <div className="bg-[var(--color-short)]/15 px-4 py-1 text-center text-xs text-[var(--color-short)]">sequencer halted: {state.engine.halted}</div>
+        <div className="pointer-events-auto mx-auto mt-2 w-fit rounded-full border border-[var(--color-short)]/30 bg-white/80 px-4 py-1 text-center text-xs text-[var(--color-short)] backdrop-blur">
+          sequencer halted: {state.engine.halted}
+        </div>
       )}
     </header>
   );

@@ -127,11 +127,11 @@ function LineChart({ rangeMs }: { rangeMs: number }) {
         {last && (
           <g>
             <line x1={PAD.l} x2={PAD.l + iw} y1={y(last[1])} y2={y(last[1])} stroke="var(--color-accent)" strokeOpacity={0.5} strokeDasharray="3 3" />
+            <circle cx={x(last[0])} cy={y(last[1])} r={3.5} fill="var(--color-accent)" className="pulse" />
             <rect x={PAD.l + iw + 2} y={y(last[1]) - 10} width={PAD.r - 4} height={20} rx={4} fill="var(--color-accent)" />
             <text x={PAD.l + iw + 8} y={y(last[1]) + 4} fontSize={11} fontWeight={600} fill="#fff" className="num">
               {last[1].toFixed(2)}
             </text>
-            <circle cx={x(last[0])} cy={y(last[1])} r={3.5} fill="var(--color-accent)" className="pulse" />
           </g>
         )}
         {hp && (

@@ -55,7 +55,6 @@ body {
     0 1px 2px rgba(12, 14, 24, 0.04),
     0 10px 30px -12px rgba(12, 14, 24, 0.1);
   backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
 }
 
 .label {
@@ -475,7 +474,6 @@ input[type="range"].lev::-moz-range-thumb {
   border: 1px solid rgba(255, 255, 255, 0.85);
   background: rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(18px) saturate(1.6);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
   box-shadow:
     0 10px 30px -12px rgba(40, 46, 90, 0.28),
     0 2px 6px -2px rgba(40, 46, 90, 0.12),
@@ -496,6 +494,14 @@ input[type="range"].lev::-moz-range-thumb {
 }
 .glass-pill.r {
   animation-delay: -3s;
+}
+.glass-pill.c {
+  animation-delay: -1.5s;
+}
+/* terminal: content scrolls under the pills, so frost them more */
+.glass-pill.solid {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(24px) saturate(1.8);
 }
 .glass-pill.r::before {
   animation-direction: alternate-reverse;
@@ -533,7 +539,6 @@ input[type="range"].lev::-moz-range-thumb {
     0 1px 0 rgba(255, 255, 255, 0.9) inset,
     0 18px 40px -16px rgba(12, 14, 24, 0.3);
   backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
 }
 @keyframes sway {
   0%,
@@ -571,10 +576,10 @@ input[type="range"].lev::-moz-range-thumb {
   background: #0a0a0c !important;
   color: #fff !important;
   height: 36px !important;
-  padding: 0 14px !important;
+  padding: 0 16px !important;
   font-size: 13.5px !important;
   font-family: var(--font-sans) !important;
-  border-radius: 9px !important;
+  border-radius: 9999px !important;
 }
 .wallet-adapter-modal-wrapper {
   background: #fff !important;
