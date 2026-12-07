@@ -10,7 +10,7 @@ services:
     name: ript-backend
     runtime: docker
     dockerfilePath: ./Dockerfile
-    branch: claude/jolly-einstein-cjg6d5
+    branch: main
     plan: starter            # a persistent disk needs a paid plan; free would lose positions on every restart
     region: oregon
     healthCheckPath: /health

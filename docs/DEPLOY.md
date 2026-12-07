@@ -11,7 +11,7 @@ The Solana program and mock USDC are already on devnet (`deployments/devnet.json
 
 ## 1. Backend on Render
 
-1. Render dashboard → **New → Blueprint** → connect the GitHub repo `oopsitsfay/ript`, branch `claude/jolly-einstein-cjg6d5`. Render reads `render.yaml` and proposes one service, `ript-backend` (Starter plan + 1 GB disk, about $7.25/month).
+1. Render dashboard → **New → Blueprint** → connect the GitHub repo `oopsitsfay/ript`, branch `main`. Render reads `render.yaml` and proposes one service, `ript-backend` (Starter plan + 1 GB disk, about $7.25/month).
 2. When asked for `RPC_URL`, paste your Helius devnet RPC URL (`https://devnet.helius-rpc.com/?api-key=…`). It stays in Render, never in git or the browser. (Leaving it empty uses the public devnet RPC, which rate-limits.)
 3. Apply. The first deploy fails until the keys exist; that is expected.
 4. Service → **Environment → Secret Files**: add 5 files, named exactly as below, each with the contents of the same file from your `ript-keys.zip`:
