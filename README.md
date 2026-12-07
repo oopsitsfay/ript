@@ -1,6 +1,6 @@
 # Ript: private perps on Solana
 
-**Every privacy perp hides one layer. Ript hides all three:** Helius Rings unlinks your money, split-order nodes hide your trades from every server, and Arcium checks liquidations without ever seeing your position. A batch auction every second gives one fair price and kills front-running.
+**Every privacy perp hides one layer. Ript hides what you trade and where you get liquidated:** split-order nodes hide your trades from every server, and Arcium checks liquidations without ever seeing your position. A batch auction every second gives one fair price and kills front-running. Unlinking deposits from your wallet (Helius anonymous Rings) is next on the roadmap.
 
 **You can't hunt what you can't see.**
 
@@ -12,7 +12,7 @@ One market: SOL-PERP. Nobody sees a trader's side, size, leverage, entry, PnL or
 
 | Layer | Tool | What it hides |
 |---|---|---|
-| Money in/out | Helius Solana Privacy Rings | The link between your public wallet and your trading account |
+| Money in/out | Public deposit today. Roadmap: Helius anonymous (Custom) Rings | Nothing yet: wallet → trading key is visible on chain. See [Rings](#why-deposits-are-still-public) |
 | Orders and positions | Browser splits every order into 3 random additive shares, one per node | Side, size, limit, position, PnL. No single node can see any of these |
 | Liquidations | Arcium MPC | Your liquidation price. Only a yes/no is ever revealed |
 
@@ -89,6 +89,10 @@ pnpm demo:bots
 ```
 
 Sequencer settings (env): `ORACLE_SOURCE=pyth|fixed` (default: pyth on devnet, fixed on localnet), `FIXED_PRICE_USD`, `BATCH_MS` (1000), `MIN_ORDERS` (3), `FUNDING_EVERY` (10), `COMMIT_EVERY` (10), `NODE_URLS`, `ADMIN_TOKEN` (enables `POST /admin/price`), `RPC_URL` (use your own devnet RPC; the public one rate-limits).
+
+## Why deposits are still public
+
+The plan was to deposit through Helius Solana Privacy Rings so the trading key is not linked to your wallet. The ring anyone can use today (the permissionless Default Ring) is *confidential*, not anonymous: Helius's docs list sender and recipient as public, and hide only asset and amount inside the ring. Routing wallet → ring → trading key would still show "wallet paid trading key" on chain, so it would not unlink anything, and Ript does not claim privacy it does not have. Sender and recipient are hidden only in anonymous Custom Rings, which need access from Helius and are still in audit. Until then the deposit is public and labelled as such in the app.
 
 ## Known limitations
 

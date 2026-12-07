@@ -52,9 +52,9 @@ export async function tokenBalance(conn: Connection, mint: PublicKey, owner: Pub
 }
 
 /**
- * Public deposit (until Rings): one wallet-signed transaction moves USDC from the wallet to
+ * Public deposit: one wallet-signed transaction moves USDC from the wallet to
  * the trading key and deposits it into the vault. The transfer links wallet and trading key
- * on chain; Helius Rings removes that link (Phase 5).
+ * on chain. Only anonymous Rings would remove that link (roadmap; DECISIONS.md 41).
  */
 export async function buildPublicDeposit(
   conn: Connection,

@@ -14,7 +14,7 @@ const PUBLIC = [
 ];
 
 const SIMPLIFICATIONS = [
-  "Deposits are public until Helius Rings (Phase 5): wallet → trading key is visible on chain.",
+  "Deposits are public: wallet → trading key is visible on chain. Unlinking needs anonymous Rings (roadmap).",
   "Withdrawal margin check: the sequencer rebuilds that one account's position (Arcium replaces this, Phase 6).",
   "Liquidations not running yet (Phase 6).",
   "One operator runs all 3 nodes; privacy needs at least 1 of 3 honest. Nodes are not checked for correct maths.",

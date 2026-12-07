@@ -120,10 +120,10 @@ export function AccountPanel() {
           </button>
         </div>
         <button className="btn mt-2 w-full border-dashed text-[var(--color-mute)]" disabled title="Phase 5">
-          Private deposit via Helius Rings · coming next
+          Unlinked deposit · roadmap (anonymous Rings)
         </button>
         <p className="mt-1 text-[11px] leading-snug text-[var(--color-warn)]">
-          Hackathon simplification: a public deposit moves USDC from your wallet to your trading key on chain, so the two are linked. Rings removes that link.
+          Public deposit: USDC moves from your wallet to your trading key on chain, so the two are linked. Helius's free ring would not fix this (it keeps sender and recipient public); anonymous Rings are on the roadmap.
         </p>
       </div>
 

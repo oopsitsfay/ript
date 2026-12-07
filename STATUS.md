@@ -38,10 +38,11 @@ _Last updated: 2026-12-07 (Phase 4)_
 
 ## Not started
 
-- Phase 5: Helius Rings deposit (fallback: public deposit, labelled)
 - Phase 6: Arcium liquidation (fallback: single-node check behind a flag, labelled)
 - Phase 7: TEE node on Phala (optional)
 - Phase 8: README, demo script, polish
+
+- **Phase 5: Helius Rings → labelled fallback.** The free permissionless Default Ring is confidential, not anonymous: sender and recipient stay public, so it cannot unlink the wallet from the trading key (see README, "Why deposits are still public"). Deposits stay public and are labelled in the app; anonymous Custom Rings are on the roadmap.
 
 ## Known gaps in Phase 3 (by design, fixed later)
 
@@ -53,4 +54,4 @@ _Last updated: 2026-12-07 (Phase 4)_
 
 ## Next
 
-Phase 5: Helius Rings private deposit (or the labelled public fallback, which is what runs now).
+Phase 6: Arcium liquidation check (or the labelled single-node fallback).
