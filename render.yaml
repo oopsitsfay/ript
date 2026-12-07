@@ -1,0 +1,39 @@
+# Render Blueprint for the Ript backend: 3 share nodes + sequencer + demo market maker,
+# in one Docker container (deploy/start-all.sh). The app itself is a static site (Vercel).
+#
+# Keys are NOT in git. Upload them as Secret Files in the Render dashboard
+# (Environment → Secret Files), with these exact names (mounted at /etc/secrets/):
+#   deployer.json  settlement.json  node-a.json  node-b.json  node-c.json
+# See docs/DEPLOY.md.
+services:
+  - type: web
+    name: ript-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    branch: claude/jolly-einstein-cjg6d5
+    plan: starter            # a persistent disk needs a paid plan; free would lose positions on every restart
+    region: oregon
+    healthCheckPath: /health
+    disk:
+      name: ript-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SERVICE
+        value: all
+      - key: RIPT_CLUSTER
+        value: devnet
+      - key: KEYS_DIR
+        value: /etc/secrets
+      - key: DATA_DIR
+        value: /data
+      - key: FAUCET
+        value: "1"
+      - key: COMMIT_EVERY
+        value: "120"         # each on-chain commit costs ~0.00065 SOL rent; this keeps it near 0.5 SOL/day
+      - key: LOG_LEVEL
+        value: warn
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: RPC_URL         # your Helius devnet RPC URL (with ?api-key=...); set in the dashboard, never in git
+        sync: false
