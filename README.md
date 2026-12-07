@@ -1,18 +1,40 @@
 # Ript: private perps on Solana
 
-**Every privacy perp hides one layer. Ript hides what you trade and where you get liquidated:** split-order nodes hide your trades from every server, and liquidations are public only as "this account, this batch": never a size or a price. A batch auction every second gives one fair price and kills front-running. Next on the roadmap: Arcium MPC for the liquidation check (today a labelled single-node fallback) and unlinked deposits (Helius anonymous Rings).
-
 **You can't hunt what you can't see.**
 
-Built for the Solana Foundation Perps & Prediction Markets Hackathon (submissions close Tue 8 Dec 2026, 4:00pm ET). The full build brief is in [`docs/BUILD_PROMPT.md`](docs/BUILD_PROMPT.md).
+Ript is a SOL-PERP exchange where no server sees your side, size, PnL or liquidation price. Your browser splits every order into 3 random shares, one per node; a batch auction clears one fair price every second; and a liquidation becomes public only as "this account, this batch": never a size or a price.
+
+**▶ Live on devnet: [ript-tan.vercel.app](https://ript-tan.vercel.app)** · trading terminal: [/trade](https://ript-tan.vercel.app/trade/) · backend status: [ript-backend.onrender.com/state](https://ript-backend.onrender.com/state)
+
+Built for the Solana Foundation Perps & Prediction Markets Hackathon (submissions close Tue 8 Dec 2026, 4:00pm ET). Build brief: [`docs/BUILD_PROMPT.md`](docs/BUILD_PROMPT.md).
 
 ![Ript landing page](docs/ript-landing.png)
 
 ![Ript trading terminal](docs/ript-app.png)
 
-**Live demo (devnet):** app https://ript-tan.vercel.app · backend https://ript-backend.onrender.com/state
+<p align="center"><img src="docs/ript-mobile.png" alt="Ript on a phone" width="300"></p>
 
-Hosting: backend on Render (`render.yaml`, all services in one container), app on Vercel. See [docs/DEPLOY.md](docs/DEPLOY.md).
+## Try it in 2 minutes
+
+1. Open [the terminal](https://ript-tan.vercel.app/trade/) and connect Phantom, Solflare or Backpack, set to **devnet**.
+2. Sign one message to create your **trading key** (a pseudonymous account; no transaction).
+3. Tap **Get 1,000 test USDC**, then **Public deposit** (one wallet transaction; needs a little devnet SOL for fees, from [faucet.solana.com](https://faucet.solana.com)).
+4. Pick Long or Short, margin and leverage, and submit. You get a signed receipt at once; the order fills in the next one-second batch against the demo market maker.
+5. Your position, entry, PnL and liquidation price appear under **Position**: rebuilt in your tab from 3 encrypted node answers. Open **Privacy inspector** to see what each node actually holds (random noise).
+6. **Withdraw to wallet** when you're done.
+
+## What's hidden, and from whom
+
+| | Public / chain | Sequencer | Any one node | You |
+|---|---|---|---|---|
+| Your side, size, limit | no | no | no (random share) | yes |
+| Your position, entry, PnL, liquidation price | no | no ¹ | no (random share) ² | yes |
+| Clearing price and total volume per batch | yes | yes | yes | yes |
+| Depth per tick (only batches with ≥ 3 orders) | yes | yes | yes | yes |
+| Deposits, withdrawals, deposited collateral (not PnL) | yes ³ | yes | yes | yes |
+| "Account X was liquidated in batch N" | yes | yes | yes | yes |
+
+¹ Except the withdrawing account, at withdrawal time (margin-check fallback). ² Except node a during the liquidation check (fallback). Arcium MPC replaces both. ³ Wallet → trading key is visible until anonymous Rings: see [below](#why-deposits-are-still-public).
 
 ## How it works
 
@@ -35,8 +57,9 @@ packages/vault-client/ typed TS client for the program + integration tests      
 services/node/        one codebase, run 3x with NODE_ID=a|b|c                            ✅ done, tested
 services/sequencer/   receipts, batch clock, clearing, on-chain commits                  ✅ done, tested
 arcium/liquidation/   Arcis circuit for the liquidation check                            ⏳ roadmap (fallback runs on node a)
-app/                  Next.js trading UI                                                 ✅ done, tested
-scripts/              chain setup, wallet funding, smoke test, demo bots, market maker ✅
+app/                  Next.js landing page + trading terminal (static export)            ✅ done, tested, live
+scripts/              chain setup, wallet funding, smoke test, demo bots, market maker   ✅
+deploy/               all-in-one container start script for Render                       ✅
 ```
 
 See [STATUS.md](STATUS.md) for what works and what's next, and [DECISIONS.md](DECISIONS.md) for design choices.
@@ -53,7 +76,7 @@ See [STATUS.md](STATUS.md) for what works and what's next, and [DECISIONS.md](DE
 pnpm install
 pnpm build:program        # anchor build + copy the IDL into packages/vault-client
 pnpm build                # compile the TS packages
-pnpm test                 # 32 maths tests + 23 program tests (starts its own solana-test-validator)
+pnpm test                 # 46 maths/protocol tests + 23 program tests (starts its own solana-test-validator)
 ```
 
 ## Deploy the vault (devnet)
@@ -89,7 +112,7 @@ NODE_ID=b pnpm --filter @ript/node start
 NODE_ID=c pnpm --filter @ript/node start
 FAUCET=1 pnpm --filter @ript/sequencer start
 pnpm mm                                             # demo market maker (liquidity every batch)
-pnpm --filter @ript/app dev                         # landing on :3000, terminal on :3000/trade (NEXT_PUBLIC_SEQUENCER_URL, NEXT_PUBLIC_RPC_URL)
+pnpm --filter @ript/app dev                         # landing on :3000, terminal on :3000/trade/ (NEXT_PUBLIC_SEQUENCER_URL, NEXT_PUBLIC_RPC_URL)
 
 # 2 traders cross, positions are equal and opposite, node views are noise, withdrawals are margin-checked
 # (run it without the market maker: it checks exact fills)
@@ -101,6 +124,10 @@ ADMIN_TOKEN=… pnpm demo:liquidation
 ```
 
 Sequencer settings (env): `ORACLE_SOURCE=pyth|fixed` (default: pyth on devnet, fixed on localnet), `FIXED_PRICE_USD`, `BATCH_MS` (1000), `MIN_ORDERS` (3), `FUNDING_EVERY` (10), `COMMIT_EVERY` (10), `LIQ_EVERY` (5; 0 = off), `NODE_URLS`, `ADMIN_TOKEN` (enables `POST /admin/price`), `RPC_URL` (use your own devnet RPC; the public one rate-limits).
+
+## Hosting
+
+The live demo runs the whole backend (3 nodes, sequencer, market maker) in one Docker container on Render (`render.yaml`, `deploy/start-all.sh`) with keys as Render Secret Files and state on a persistent disk. The app is a static export on Vercel. Step by step: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Liquidations
 
@@ -128,3 +155,11 @@ These are hackathon simplifications. Ript never claims something is private when
 - **The sequencer holds the withdrawal settlement key.** Until Arcium runs the margin check, the sequencer checks a withdrawal by rebuilding that one account's position from 3 node-signed shares, so it sees that account's position at withdrawal time. Trading itself never reveals a position to any server.
 - **Collateral per pseudonymous account is visible to nodes.**
 - **One operator runs all 3 nodes in the demo.** Production runs them on different operators and TEE vendors.
+
+## Roadmap
+
+1. **Arcium MPC** for the liquidation check and the withdrawal margin check, replacing both labelled fallbacks, so no single party ever sees a position.
+2. **Independent node operators in TEEs** (e.g. Phala), one per vendor, instead of one operator running all 3 nodes.
+3. **Unlinked deposits** through Helius anonymous Custom Rings, once they are out of audit.
+4. **Proofs of well-formed orders** (ZK range proofs) and **authenticated shares** (MACs), so a bad client or a faulty node can't corrupt a batch.
+5. More markets on the same batch engine.

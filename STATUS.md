@@ -49,13 +49,16 @@ _Last updated: 2026-12-07 (Phase 4)_
   - Sequencer `GET /marks`: last 2 hours of mark prices, so the chart is filled on load.
   - The browser e2e (`app/e2e/trade-loop.mjs`) passes against the new UI.
   - Hosting: `render.yaml` + `deploy/start-all.sh` run the 3 nodes, the sequencer and the market maker in one container on Render; the app goes on Vercel. Steps in `docs/DEPLOY.md`.
+  - Live: app https://ript-tan.vercel.app (Vercel, static export, preset Other), backend https://ript-backend.onrender.com (Render Blueprint, Starter plan, public devnet RPC).
+  - Floating frosted-glass nav on the landing page and terminal; background overscans the viewport so mobile toolbars never show a seam; backdrop blur fixed for Chrome/Android.
+  - README polished: live links, 2-minute walkthrough, who-sees-what table, hosting, roadmap.
   - Phase 7 (TEE on Phala) skipped: optional, needs a paid Phala account, little to show. On the roadmap.
 
 ## Not started
 
 - Arcium MPC for the liquidation and withdrawal checks (needs the Arcium toolchain; see DECISIONS 42)
 - Phase 7: TEE node on Phala (optional, roadmap)
-- Phase 8 remainder: live deployment, demo script/video
+- Phase 8 remainder: demo script/video
 
 ## Known gaps (labelled in the app)
 
