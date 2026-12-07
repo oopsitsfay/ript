@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import nacl from "tweetnacl";
-import { AnchorProvider, Wallet } from "@anchor-lang/core";
+import { AnchorProvider } from "@anchor-lang/core";
 import {
   Connection,
   Keypair,
@@ -17,6 +17,7 @@ import {
   depositIx,
   getProgram,
   initializeIx,
+  KeypairWallet,
   liquidationPda,
   recordLiquidationIx,
   traderPda,
@@ -50,7 +51,7 @@ async function airdrop(pk: PublicKey, sol = 10): Promise<void> {
 
 async function send(ixs: TransactionInstruction[], signers: Keypair[]): Promise<string> {
   const tx = new Transaction().add(...ixs);
-  const provider = new AnchorProvider(conn, new Wallet(signers[0]!), { commitment: "confirmed" });
+  const provider = new AnchorProvider(conn, new KeypairWallet(signers[0]!), { commitment: "confirmed" });
   return provider.sendAndConfirm(tx, signers.slice(1));
 }
 
@@ -79,7 +80,7 @@ const balance = async (ta: PublicKey): Promise<bigint> => (await getAccount(conn
 beforeAll(async () => {
   conn = new Connection(RPC_URL, "confirmed");
   await Promise.all([admin, authority, alice, bob].map((k) => airdrop(k.publicKey)));
-  program = getProgram(new AnchorProvider(conn, new Wallet(admin), { commitment: "confirmed" }));
+  program = getProgram(new AnchorProvider(conn, new KeypairWallet(admin), { commitment: "confirmed" }));
   mint = await createMint(conn, admin, admin.publicKey, null, 6);
   aliceToken = await createAssociatedTokenAccount(conn, admin, mint, alice.publicKey);
   bobToken = await createAssociatedTokenAccount(conn, admin, mint, bob.publicKey);

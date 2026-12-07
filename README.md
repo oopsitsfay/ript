@@ -22,22 +22,52 @@ Matching is a frequent batch auction on a 41-tick grid (±2% around the oracle).
 
 ```
 packages/shares/      field maths, sharing, order encoding, clearing, positions, crypto  ✅ done, tested
-programs/ript_vault/  Anchor program (vault, deposits, withdrawals, batch commits)       ⏳
+programs/ript_vault/  Anchor program (vault, deposits, withdrawals, batch commits)       ✅ done, tested
+packages/vault-client/ typed TS client for the program + integration tests                ✅ done, tested
 services/node/        one codebase, run 3x with NODE_ID=a|b|c                            ⏳
 services/sequencer/   receipts, batch clock, clearing, on-chain commits                  ⏳
 arcium/liquidation/   Arcis circuit for the liquidation check                            ⏳
 app/                  Next.js trading UI                                                 ⏳
-scripts/              mint setup, wallet funding, demo bots, price mover                 ⏳
+scripts/              chain setup, wallet funding, smoke test ✅ · demo bots, price mover ⏳
 ```
 
 See [STATUS.md](STATUS.md) for what works and what's next, and [DECISIONS.md](DECISIONS.md) for design choices.
 
-## Run the tests
+## Prerequisites
+
+- Node 20+ and pnpm 10
+- Rust (stable), Solana CLI 4.x (`sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"`)
+- Anchor CLI 1.2.2 (`cargo install anchor-cli --version 1.2.2 --locked`)
+
+## Build and test
 
 ```bash
 pnpm install
-pnpm test
+pnpm build:program        # anchor build + copy the IDL into packages/vault-client
+pnpm build                # compile the TS packages
+pnpm test                 # 32 maths tests + 23 program tests (starts its own solana-test-validator)
 ```
+
+## Deploy the vault (devnet)
+
+All secrets live in `keys/`, which is gitignored. Back it up: it holds the deployer (program upgrade authority and mock USDC mint authority), the program id keypair, the settlement authority and the 3 node keys.
+
+```bash
+# 1. fund the deployer, keys/deployer.json (~2 SOL: about 0.7 SOL program rent, plus a temporary buffer of the same size)
+solana address -k keys/deployer.json
+
+# 2. deploy, then create the mock USDC mint and initialise the vault (idempotent)
+pnpm chain:deploy
+pnpm chain:setup          # writes deployments/devnet.json
+
+# 3. prove deposit, withdraw and commit_batch work on chain
+pnpm chain:smoke
+
+# give any wallet mock USDC (and optionally SOL from the deployer)
+pnpm chain:fund <wallet> 1000 0.05
+```
+
+Set `RIPT_CLUSTER=localnet` to run the same commands against a local `solana-test-validator`.
 
 ## Known limitations
 

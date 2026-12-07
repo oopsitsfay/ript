@@ -5,8 +5,15 @@
   "description": "Ript: private perps on Solana. You can't hunt what you can't see.",
   "scripts": {
     "test": "pnpm -r test",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "build:program": "anchor build && pnpm --filter @ript/vault-client sync-idl",
+    "chain:deploy": "anchor program deploy --program-keypair keys/ript_vault-keypair.json --provider.cluster ${RIPT_CLUSTER:-devnet}",
+    "chain:setup": "pnpm --filter @ript/scripts run setup",
+    "chain:fund": "pnpm --filter @ript/scripts run fund",
+    "chain:smoke": "pnpm --filter @ript/scripts run smoke"
   },
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -13,7 +13,7 @@ ript_vault = "AoE2yVweGZVrtsruwwYERS1hQscBsRCD7ZbMGAA121m4"
 
 [provider]
 cluster = "localnet"
-wallet = "~/.config/solana/id.json"
+wallet = "keys/deployer.json"
 
 [scripts]
 test = "pnpm --filter @ript/vault-client test"

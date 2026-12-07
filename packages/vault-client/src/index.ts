@@ -4,10 +4,16 @@
  * explicitly (accountsStrict), so nothing is resolved implicitly.
  */
 
-import { AnchorProvider, BN, Program } from "@anchor-lang/core";
+import { AnchorProvider, Program, type Wallet } from "@anchor-lang/core";
+// bn.js directly: @anchor-lang/core re-exports BN, but Node's ESM loader cannot see that
+// re-export in its CommonJS build, so `import { BN } from "@anchor-lang/core"` fails in Node.
+import BN from "bn.js";
 import {
   Ed25519Program,
+  Keypair,
   PublicKey,
+  Transaction,
+  VersionedTransaction,
   SYSVAR_INSTRUCTIONS_PUBKEY,
   SystemProgram,
   type Connection,
@@ -76,6 +82,29 @@ export function withdrawMessage(
 }
 
 /* -------------------------------- program -------------------------------- */
+
+/**
+ * Anchor Wallet backed by a Keypair (scripts and services). Anchor's own `Wallet`
+ * class is not visible to Node's ESM loader for the same reason as BN.
+ */
+export class KeypairWallet implements Wallet {
+  constructor(readonly payer: Keypair) {}
+
+  get publicKey(): PublicKey {
+    return this.payer.publicKey;
+  }
+
+  async signTransaction<T extends Transaction | VersionedTransaction>(tx: T): Promise<T> {
+    if (tx instanceof VersionedTransaction) tx.sign([this.payer]);
+    else tx.partialSign(this.payer);
+    return tx;
+  }
+
+  async signAllTransactions<T extends Transaction | VersionedTransaction>(txs: T[]): Promise<T[]> {
+    for (const tx of txs) await this.signTransaction(tx);
+    return txs;
+  }
+}
 
 export function getProgram(provider: AnchorProvider): Program<RiptVault> {
   return new Program<RiptVault>(IDL, provider);

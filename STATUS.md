@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-07 (Phase 2)_
 
 ## Works
 
@@ -14,9 +14,18 @@ _Last updated: 2026-12-07_
   - X25519 sealed boxes per node, ed25519 signatures over canonical JSON
   - an end-to-end test across 3 nodes: browser → encrypted shares → nodes → sequencer → positions net to zero
 
-## Stubbed or not started
+- **Phase 2: `programs/ript_vault` and setup scripts.** Works on a local validator, not yet on devnet:
+  - Anchor 1.2.2 program: `initialize`, `deposit`, `withdraw`, `commit_batch`, `record_liquidation`
+  - withdrawals verify the settlement authority's Ed25519 signature on chain; nonces make each signature single-use
+  - `packages/vault-client`: typed client and 23 integration tests on `solana-test-validator`, every rejection path checked for its exact error
+  - `pnpm chain:deploy | chain:setup | chain:smoke | chain:fund` run end to end on localnet, including a real `anchor program deploy`
 
-- Phase 2: Anchor program `ript_vault` and setup scripts
+## Blocked
+
+- **Devnet deploy needs ~2 SOL** on the deployer, `keys/deployer.json` (`5aWbResbKGbmxYSbyyqLhgd2461z4WkHYGdiYPJ4QuQ1`). The devnet faucet rate-limits the cloud container this was built in. Once funded: `pnpm chain:deploy && pnpm chain:setup && pnpm chain:smoke`.
+
+## Not started
+
 - Phase 3: sequencer and 3 nodes, `scripts/demo-bots.ts`
 - Phase 4: Next.js app
 - Phase 5: Helius Rings deposit (fallback: public deposit, labelled)
@@ -26,4 +35,4 @@ _Last updated: 2026-12-07_
 
 ## Next
 
-Phase 2 needs the Solana CLI, Anchor and a funded devnet keypair. These aren't installed in the cloud container this was built in. Phase 3 can start in parallel, because it only depends on `packages/shares`.
+Phase 3 (sequencer and 3 nodes). It needs `packages/shares` and `packages/vault-client`, and can run against localnet until devnet is funded.
