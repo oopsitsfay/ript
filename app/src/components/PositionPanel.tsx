@@ -101,7 +101,7 @@ export function PositionPanel({ bare = false }: { bare?: boolean }) {
         </>
       )}
       <p className="mt-4 text-[11px] leading-snug text-[var(--color-dim)]">
-        Each node returns its share encrypted to a one-time key in this tab, and only this tab adds them up. Hackathon fallbacks that do see it: the withdrawal
+        Each node returns its share encrypted to a one-time key in this tab, and only this tab adds them up. Temporary fallbacks that do see it: the withdrawal
         check (sequencer, at withdrawal time) and the liquidation check (node a). Arcium MPC replaces both. Entry includes funding.
       </p>
     </section>

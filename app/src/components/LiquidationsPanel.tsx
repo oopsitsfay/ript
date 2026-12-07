@@ -49,7 +49,7 @@ export function LiquidationsPanel({ bare = false }: { bare?: boolean }) {
         </ul>
       )}
       <p className="mt-2 text-[11px] leading-snug text-[var(--color-mute)]">
-        Public: which trading key, which batch. Never its size, entry or liquidation price. Hackathon fallback: node a rebuilds positions to answer
+        Public: which trading key, which batch. Never its size, entry or liquidation price. Temporary fallback: node a rebuilds positions to answer
         yes/no; nodes b and c seal their shares to it, so the sequencer relays but cannot read them. Arcium MPC replaces this so no single party sees
         a position.
       </p>

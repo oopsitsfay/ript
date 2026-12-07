@@ -6,7 +6,7 @@ Ript is a SOL-PERP exchange where no server sees your side, size, PnL or liquida
 
 **▶ Live on devnet: [ript-tan.vercel.app](https://ript-tan.vercel.app)** · trading terminal: [/trade](https://ript-tan.vercel.app/trade/) · backend status: [ript-backend.onrender.com/state](https://ript-backend.onrender.com/state)
 
-Built for the Solana Foundation Perps & Prediction Markets Hackathon (submissions close Tue 8 Dec 2026, 4:00pm ET). Build brief: [`docs/BUILD_PROMPT.md`](docs/BUILD_PROMPT.md).
+Built for the Solana Foundation Perps & Prediction Markets Hackathon (submissions close Tue 8 Dec 2026, 4:00pm ET).
 
 ![Ript landing page](docs/ript-landing.png)
 
@@ -137,7 +137,7 @@ Every `LIQ_EVERY` batches the sequencer asks for a liquidation check of every ac
 2. Node a checks both signatures against the node keys on chain, checks all three nodes are at the same batch, rebuilds each position, applies the rule (equity < 5% of position value at the mark) and returns one signed yes/no per account. Positions are not logged or stored.
 3. For each yes, all 3 nodes move the position to an insurance account at the public mark. This is linear on shares, so the nodes learn nothing new, and the account's flat position is re-randomised with a sharing of zero so it still looks like noise. The sequencer then calls `record_liquidation` on chain: trading account and batch id only.
 
-**This is a hackathon fallback for Arcium, and it is weaker:** node a sees every checked position at check time. The build brief's "sequencer submits a market order closing the position" is not possible here, because the sequencer would need the size; the insurance takeover needs no one to see it. With Arcium, step 2 becomes an MPC computation over the same shares (Arcis circuit `check_liquidation`, revealing only the bit) and no single party sees a position.
+**This is a temporary stand-in until Arcium MPC is wired in, and it is weaker:** node a sees every checked position at check time. The usual design, where the sequencer submits a market order to close the position, is not possible here, because the sequencer would need to know the size; the insurance takeover needs no one to see it. With Arcium, step 2 becomes an MPC computation over the same shares (Arcis circuit `check_liquidation`, revealing only the bit) and no single party sees a position.
 
 ## Why deposits are still public
 
@@ -150,7 +150,7 @@ These are hackathon simplifications. Ript never claims something is private when
 - **Order vectors are not proven well-formed.** A malicious client could send bad shares. Roadmap: ZK range proofs. Mitigation now: the client clamps size to public collateral × 10x, over-leveraged accounts are liquidated at the next check, and a batch whose aggregate depth comes out negative is rejected.
 - **Aggregate depth per tick is public after each batch.** In a thin batch one order could be guessed, so depth is only revealed when a batch has at least 3 orders. Otherwise the batch rolls over.
 - **Nodes are trusted for correctness, not for privacy.** Privacy holds if at least one of the 3 nodes is honest. Correctness does not: any one node can corrupt sums or fills. Roadmap: authenticated (MAC'd) shares, or moving clearing into Arcium.
-- **The liquidation check runs on node a (fallback for Arcium).** Node a sees the positions it checks. See [Liquidations](#liquidations).
+- **The liquidation check runs on node a until Arcium MPC is wired in.** Node a sees the positions it checks. See [Liquidations](#liquidations).
 - **No liquidation penalty and an unfunded insurance account.** A liquidated position moves to the insurance account at the mark; its PnL afterwards is the operator's. The liquidated trader keeps their remaining equity.
 - **The sequencer holds the withdrawal settlement key.** Until Arcium runs the margin check, the sequencer checks a withdrawal by rebuilding that one account's position from 3 node-signed shares, so it sees that account's position at withdrawal time. Trading itself never reveals a position to any server.
 - **Collateral per pseudonymous account is visible to nodes.**

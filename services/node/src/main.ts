@@ -65,7 +65,7 @@ const NODE_INDEX = NODE_IDS.indexOf(NODE_ID);
 const PORT = Number(process.env.PORT ?? 7001 + NODE_INDEX);
 const HOST = process.env.HOST ?? "0.0.0.0";
 const STATE_PATH = join(DATA_DIR, `node-${NODE_ID}`, "state.json");
-/** Hackathon fallback for Arcium: node a reconstructs positions to answer liquidation checks. */
+/** Fallback until Arcium MPC is wired in: node a reconstructs positions to answer liquidation checks. */
 const LIQ_FALLBACK = process.env.LIQ_FALLBACK !== "0";
 const CHECKER: NodeId = "a";
 

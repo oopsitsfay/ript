@@ -438,7 +438,7 @@ export class Engine {
   /* ----------------------------- liquidations ----------------------------- */
 
   /**
-   * Hackathon fallback for the Arcium check (labelled in the UI): nodes b and c seal their
+   * Fallback until the Arcium MPC check (labelled in the UI): nodes b and c seal their
    * shares to node a; node a reconstructs and returns one signed bit per account. The
    * sequencer only relays ciphertexts and learns the bits. On "yes", every node moves the
    * position to the insurance account at the public mark (linear on shares).
@@ -548,7 +548,7 @@ export class Engine {
   /* ------------------------------ withdrawals ------------------------------ */
 
   /**
-   * Hackathon fallback (labelled in the UI): the sequencer reconstructs the account's
+   * Temporary fallback (labelled in the UI): the sequencer reconstructs the account's
    * position from 3 node-signed shares to check margin. Phase 6 moves this check to Arcium.
    */
   async withdraw(r: SignedWithdrawRequest): Promise<{ signature: string; amount: string; nonce: string; settlementAuthority: string }> {

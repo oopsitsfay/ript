@@ -162,7 +162,7 @@ export function AccountPanel() {
             </button>
           </div>
           <p className="mt-2 text-[11px] leading-snug text-[var(--color-mute)]">
-            Margin-checked before the settlement key signs. Hackathon fallback: the sequencer rebuilds this account&apos;s position for the check. Arcium MPC
+            Margin-checked before the settlement key signs. Temporary fallback: the sequencer rebuilds this account&apos;s position for the check. Arcium MPC
             replaces it.
           </p>
         </div>
