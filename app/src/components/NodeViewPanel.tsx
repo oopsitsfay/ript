@@ -5,7 +5,7 @@ import { api, type NodeView } from "@/lib/api";
 import { useMarket } from "./MarketProvider";
 
 /** The money shot: everything one node holds is uniformly random 127-bit numbers. */
-export function NodeViewPanel() {
+export function NodeViewPanel({ bare = false }: { bare?: boolean }) {
   const { config } = useMarket();
   const [node, setNode] = useState<"a" | "b" | "c">("a");
   const [view, setView] = useState<NodeView | null>(null);
@@ -28,7 +28,7 @@ export function NodeViewPanel() {
   }, [config, node]);
 
   return (
-    <section className="panel p-4">
+    <section className={bare ? "p-4" : "panel p-4"}>
       <div className="mb-2 flex items-center justify-between">
         <div className="label">What a node sees</div>
         <div className="flex gap-1">

@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useMarket } from "./MarketProvider";
 import { useTrader } from "./TraderProvider";
 import { explorerTx } from "@/lib/chain";
 import { ago, short, usd } from "@/lib/format";
 
 /** Public liquidation feed: account id, batch, mark and on-chain record. Never size, entry or liquidation price. */
-export function LiquidationsPanel() {
+export function LiquidationsPanel({ bare = false }: { bare?: boolean }) {
   const { liquidations, config, state } = useMarket();
   const t = useTrader();
   const cluster = config?.cluster ?? "devnet";
@@ -15,18 +14,8 @@ export function LiquidationsPanel() {
   const mine = me ? liquidations.find((l) => l.account === me) : undefined;
   const every = state?.engine.liquidations?.every;
 
-  // Re-read my own position when I am liquidated.
-  const seen = useRef<number | null>(null);
-  const { refresh } = t;
-  useEffect(() => {
-    if (mine && seen.current !== mine.id) {
-      seen.current = mine.id;
-      void refresh();
-    }
-  }, [mine, refresh]);
-
   return (
-    <section className="panel p-4">
+    <section className={bare ? "p-4" : "panel p-4"}>
       <div className="mb-2 flex items-center justify-between">
         <div className="label">Liquidations</div>
         <span className="rounded-full border border-[var(--color-warn)]/50 px-2 py-0.5 text-[10px] text-[var(--color-warn)]">

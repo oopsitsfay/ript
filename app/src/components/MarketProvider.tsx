@@ -32,6 +32,8 @@ interface Market {
   funding: FundingEvent[];
   commits: CommitEvent[];
   liquidations: Liquidation[];
+  /** mark price history: [time ms, micro-USD] */
+  marks: [number, bigint][];
   wsConnected: boolean;
   /** called with each new batch result */
   onResult: (fn: (r: BatchResult) => void) => () => void;
@@ -55,6 +57,16 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   const [funding, setFunding] = useState<FundingEvent[]>([]);
   const [commits, setCommits] = useState<CommitEvent[]>([]);
   const [liquidations, setLiquidations] = useState<Liquidation[]>([]);
+  const [marks, setMarks] = useState<[number, bigint][]>([]);
+  const pushMark = useCallback((t: number, m: bigint) => {
+    setMark(m);
+    setMarks((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && t - last[0] < 1000) return prev;
+      const next = [...prev, [t, m] as [number, bigint]];
+      return next.length > 3600 ? next.slice(next.length - 3600) : next;
+    });
+  }, []);
   const [wsConnected, setWsConnected] = useState(false);
   const listeners = useRef(new Set<(r: BatchResult) => void>());
 
@@ -81,6 +93,10 @@ export function MarketProvider({ children }: { children: ReactNode }) {
           setResults(h);
           setState(s);
           setLiquidations(l);
+          api
+            .marks()
+            .then((ms) => setMarks(ms.map(([t, m]) => [t, BigInt(m)] as [number, bigint])))
+            .catch(() => undefined);
           if (s.mark) setMark(BigInt(s.mark));
           setError(null);
           return;
@@ -134,7 +150,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
             break;
           }
           case "mark":
-            if (e.mark) setMark(BigInt(e.mark as string));
+            if (e.mark) pushMark((e.ts as number) ?? Date.now(), BigInt(e.mark as string));
             break;
           case "funding":
             setFunding((f) => [e as unknown as FundingEvent, ...f].slice(0, 20));
@@ -159,7 +175,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       if (retry) clearTimeout(retry);
       ws?.close();
     };
-  }, [config, addResult]);
+  }, [config, addResult, pushMark]);
 
   // slow poll: sequencer + node health, and a safety net for missed events
   useEffect(() => {
@@ -178,7 +194,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   const lastCleared = results.find((r) => r.status === "cleared") ?? null;
 
   return (
-    <Ctx.Provider value={{ config, error, batch, mark, results, lastCleared, state, funding, commits, liquidations, wsConnected, onResult }}>
+    <Ctx.Provider value={{ config, error, batch, mark, results, lastCleared, state, funding, commits, liquidations, marks, wsConnected, onResult }}>
       {children}
     </Ctx.Provider>
   );

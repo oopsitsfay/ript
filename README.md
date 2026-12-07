@@ -6,6 +6,12 @@
 
 Built for the Solana Foundation Perps & Prediction Markets Hackathon (submissions close Tue 8 Dec 2026, 4:00pm ET). The full build brief is in [`docs/BUILD_PROMPT.md`](docs/BUILD_PROMPT.md).
 
+![Ript landing page](docs/ript-landing.png)
+
+![Ript trading terminal](docs/ript-app.png)
+
+Hosting: backend on Render (`render.yaml`, all services in one container), app on Vercel. See [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## How it works
 
 One market: SOL-PERP. The goal: nobody sees a trader's side, size, leverage, entry, PnL or liquidation price: not the operator, not any single server, not the chain. Trading meets it today. Two labelled fallbacks do not yet: the liquidation check (node a sees positions) and the withdrawal check (the sequencer sees the withdrawing account's position). Arcium MPC replaces both.
@@ -81,7 +87,7 @@ NODE_ID=b pnpm --filter @ript/node start
 NODE_ID=c pnpm --filter @ript/node start
 FAUCET=1 pnpm --filter @ript/sequencer start
 pnpm mm                                             # demo market maker (liquidity every batch)
-pnpm --filter @ript/app dev                         # app on :3000 (NEXT_PUBLIC_SEQUENCER_URL, NEXT_PUBLIC_RPC_URL)
+pnpm --filter @ript/app dev                         # landing on :3000, terminal on :3000/trade (NEXT_PUBLIC_SEQUENCER_URL, NEXT_PUBLIC_RPC_URL)
 
 # 2 traders cross, positions are equal and opposite, node views are noise, withdrawals are margin-checked
 # (run it without the market maker: it checks exact fills)

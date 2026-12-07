@@ -6,7 +6,7 @@ import type { BatchResult } from "@/lib/api";
 import { buildGrid } from "@ript/shares";
 
 /** Aggregate demand D (buy, cumulative from above) and supply S per tick, with the clearing tick. */
-function DepthChart({ r }: { r: BatchResult }) {
+export function DepthChart({ r }: { r: BatchResult }) {
   const D = r.D.map(Number);
   const S = r.S.map(Number);
   const max = Math.max(1, ...D, ...S);
@@ -60,14 +60,14 @@ const statusCls: Record<string, string> = {
   rejected: "text-[var(--color-short)]",
 };
 
-export function BatchFeed() {
+export function BatchFeed({ bare = false }: { bare?: boolean }) {
   const { results, lastCleared, state, funding } = useMarket();
   const traded = lastCleared && BigInt(lastCleared.V) > 0n;
   const commit = state?.engine.lastCommit;
   return (
-    <section className="panel p-4">
+    <section className={bare ? "p-4" : "panel p-4"}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="label">Batch feed · public</div>
+        <div className="label">Public batch results</div>
         <div className="text-[11px] text-[var(--color-mute)]">
           everyone sees only price, volume and total depth{commit ? ` · committed on chain through batch ${commit.end}` : ""}
         </div>
@@ -88,8 +88,7 @@ export function BatchFeed() {
           </div>
         </div>
       )}
-      {lastCleared ? <DepthChart r={lastCleared} /> : <p className="text-sm text-[var(--color-mute)]">No batch with 3+ orders yet.</p>}
-      <div className="mt-4 max-h-56 overflow-y-auto">
+      <div className="max-h-72 overflow-y-auto">
         <table className="num w-full text-xs">
           <thead className="sticky top-0 bg-[var(--color-panel)] text-left text-[var(--color-mute)]">
             <tr>

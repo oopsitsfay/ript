@@ -44,11 +44,18 @@ _Last updated: 2026-12-07 (Phase 4)_
   - all 3 nodes moved the position to the insurance account at the mark; the trader reads its own position as flat; node views are still all noise (`pnpm demo:bots` re-run on the same stack);
   - `record_liquidation` landed on chain with only (trading account, batch id); `/liquidations` and the app's Liquidations panel show account, batch, mark and the transaction.
 
+- **Phase 8 (in progress): design, hosting, polish.**
+  - New design: landing page at `/` (pitch, the problem, how it works, private vs public, live network stats, a live view of node a's memory, honest roadmap) and a trading terminal at `/trade` (market bar, live price chart with batch clearing prints and a depth view, order panel with live order status and estimated liquidation price, guided 4-step onboarding, tabs for position, orders, batches, liquidations and a privacy inspector). Responsive down to phones.
+  - Sequencer `GET /marks`: last 2 hours of mark prices, so the chart is filled on load.
+  - The browser e2e (`app/e2e/trade-loop.mjs`) passes against the new UI.
+  - Hosting: `render.yaml` + `deploy/start-all.sh` run the 3 nodes, the sequencer and the market maker in one container on Render; the app goes on Vercel. Steps in `docs/DEPLOY.md`.
+  - Phase 7 (TEE on Phala) skipped: optional, needs a paid Phala account, little to show. On the roadmap.
+
 ## Not started
 
 - Arcium MPC for the liquidation and withdrawal checks (needs the Arcium toolchain; see DECISIONS 42)
-- Phase 7: TEE node on Phala (optional)
-- Phase 8: README, demo script, polish, hosting
+- Phase 7: TEE node on Phala (optional, roadmap)
+- Phase 8 remainder: live deployment, demo script/video
 
 ## Known gaps (labelled in the app)
 

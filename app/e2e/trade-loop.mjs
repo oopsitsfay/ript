@@ -62,7 +62,7 @@ async function openTrader(browser, name) {
     }
   });
   await page.addInitScript(walletInit, { address: kp.publicKey.toBase58(), publicKey: Array.from(kp.publicKey.toBytes()) });
-  await page.goto(URL);
+  await page.goto(`${URL.replace(/\/$/, "")}/trade/`);
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
   await page.getByRole("button", { name: /Test Wallet/ }).click();
   await page.getByRole("button", { name: "Create trading key" }).click();
@@ -73,7 +73,12 @@ async function openTrader(browser, name) {
 
 async function step(t, label, fn) {
   const s = Date.now();
-  await fn();
+  try {
+    await fn();
+  } catch (e) {
+    await t.page.screenshot({ path: `${OUT}/fail-${t.name}.png`, fullPage: true }).catch(() => {});
+    throw e;
+  }
   console.log(`[${t.name}] ${label} (${Date.now() - s} ms)`);
 }
 
@@ -111,17 +116,20 @@ try {
   const pos = async (t) => (await t.page.locator("section", { hasText: "My position" }).innerText()).replace(/\s+/g, " ");
   console.log("A:", (await pos(A)).slice(0, 220));
   console.log("B:", (await pos(B)).slice(0, 220));
+  await A.page.getByRole("tab", { name: /Orders/ }).click();
   await A.page.getByRole("button", { name: /show what the sequencer received/ }).first().click();
   await A.page.evaluate(() => window.scrollTo(0, 0)); await A.page.screenshot({ path: `${OUT}/ript-app.png` });
   await B.page.screenshot({ path: `${OUT}/app-B.png`, fullPage: true });
 
   await step(B, "withdraw 50", async () => {
     await B.page.getByRole("button", { name: "Withdraw", exact: true }).click();
+    await B.page.getByRole("button", { name: "Withdraw to wallet" }).click();
     await B.page.getByText("Withdrew 50 USDC").waitFor({ timeout: 30_000 });
   });
   await step(A, "withdraw too much refused", async () => {
-    await A.page.locator("section", { hasText: "Withdraw to wallet" }).locator("input").nth(1).fill("499");
     await A.page.getByRole("button", { name: "Withdraw", exact: true }).click();
+    await A.page.getByLabel("Withdraw amount").fill("499");
+    await A.page.getByRole("button", { name: "Withdraw to wallet" }).click();
     await A.page.getByText(/below initial margin/).waitFor({ timeout: 30_000 });
   });
   await B.page.screenshot({ path: `${OUT}/app-B-after.png`, fullPage: true });

@@ -7,6 +7,7 @@
  *   POST /shares/:node        relay an account request to a node (reply is sealed to the trader)
  *   GET  /node-view/:node     what a node sees (noise)
  *   GET  /batches?limit=      recent public batch results
+ *   GET  /marks?since=        mark price every 2 s, last 2 hours (for charts)
  *   GET  /liquidations        liquidated account ids and batch ids (never sizes or prices)
  *   GET  /state               engine + oracle status
  *   GET  /config              chain config the client needs (node box keys, program, mint)
@@ -153,8 +154,20 @@ async function main(): Promise<void> {
     });
   });
 
-  // Price ticks for the UI.
-  setInterval(() => broadcast({ type: "mark", mark: oracle.mark()?.micro.toString() ?? null }), 2_000).unref();
+  // Price ticks for the UI, and the last 2 hours of them for charts (public data, memory only).
+  const marks: [number, string][] = [];
+  setInterval(() => {
+    const m = oracle.mark()?.micro.toString() ?? null;
+    if (m) {
+      marks.push([Date.now(), m]);
+      if (marks.length > 3600) marks.shift();
+    }
+    broadcast({ type: "mark", mark: m });
+  }, 2_000).unref();
+  app.get<{ Querystring: { since?: string } }>("/marks", async (req) => {
+    const since = Number(req.query.since ?? 0);
+    return marks.filter(([t]) => t > since);
+  });
 
   await engine.start();
   await app.listen({ port: PORT, host: HOST });

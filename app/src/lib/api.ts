@@ -124,6 +124,7 @@ export const api = {
   batch: () => call<PublicBatch>("/batch"),
   batches: (limit = 30) => call<BatchResult[]>(`/batches?limit=${limit}`),
   state: () => call<SeqState>("/state"),
+  marks: (since = 0) => call<[number, string][]>(`/marks?since=${since}`),
   liquidations: (limit = 30) => call<Liquidation[]>(`/liquidations?limit=${limit}`),
   nodeView: (node: string) => call<NodeView>(`/node-view/${node}`),
   order: (o: unknown) => call<{ receipt: Receipt; signature: string }>("/order", { method: "POST", body: JSON.stringify(o) }),

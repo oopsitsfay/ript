@@ -23,9 +23,9 @@ const SIMPLIFICATIONS = [
   "Demo market maker provides liquidity each batch.",
 ];
 
-export function PrivacyPanel() {
+export function PrivacyPanel({ bare = false }: { bare?: boolean }) {
   return (
-    <section className="panel p-4 text-xs">
+    <section className={bare ? "p-4 text-xs" : "panel p-4 text-xs"}>
       <div className="label mb-2">Private</div>
       <ul className="mb-4 space-y-1.5">
         {PRIVATE.map(([a, b]) => (

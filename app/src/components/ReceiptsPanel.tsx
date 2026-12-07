@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTrader, type PlacedOrder } from "./TraderProvider";
 import { lotsToSol, short, usd } from "@/lib/format";
 
-function statusOf(o: PlacedOrder): { text: string; cls: string } {
+export function statusOf(o: PlacedOrder): { text: string; cls: string } {
   const r = o.result;
   if (!r) return { text: "waiting for batch", cls: "text-[var(--color-warn)]" };
   if (r.status === "cleared" && r.iStar >= 0) {
@@ -20,11 +20,11 @@ function statusOf(o: PlacedOrder): { text: string; cls: string } {
   return { text: `${r.status}${r.reason ? `: ${r.reason}` : ""}`, cls: "text-[var(--color-short)]" };
 }
 
-export function ReceiptsPanel() {
+export function ReceiptsPanel({ bare = false }: { bare?: boolean }) {
   const { orders } = useTrader();
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <section className="panel p-4">
+    <section className={bare ? "p-4" : "panel p-4"}>
       <div className="label mb-3">My orders · signed receipts</div>
       {orders.length === 0 ? (
         <p className="text-sm text-[var(--color-mute)]">Orders you send appear here with the sequencer&apos;s signed receipt, issued before the batch clears.</p>
