@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { Ambient } from "@/components/Ambient";
 import { LiveStats, NoiseWall } from "@/components/landing/Live";
 
 const REPO = process.env.NEXT_PUBLIC_REPO_URL;
@@ -26,12 +27,12 @@ function Section({ id, eyebrow, title, intro, children }: { id?: string; eyebrow
 /** The hero visual: one order leaves the browser as three meaningless shares. */
 function SplitVisual() {
   const shares = [
-    { n: "a", hex: "5d1c0f9a77e3b2c4…a0f1e98d", c: "var(--color-accent)" },
-    { n: "b", hex: "1f8e6c2d9b4a7e03…c5d18f2b", c: "var(--color-accent-2)" },
-    { n: "c", hex: "6a3b9e1d4c7f20a5…8e3b1c9d", c: "var(--color-text)" },
+    { n: "a", hex: "5d1c0f9a77e3b2c4…a0f1e98d", c: "#0a0a0c" },
+    { n: "b", hex: "1f8e6c2d9b4a7e03…c5d18f2b", c: "#4b505d" },
+    { n: "c", hex: "6a3b9e1d4c7f20a5…8e3b1c9d", c: "#9095a3" },
   ];
   return (
-    <div className="relative rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)]/80 p-5 shadow-2xl shadow-black/40 backdrop-blur">
+    <div className="relative rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)]/80 p-5 shadow-[0_30px_80px_-30px_rgba(12,14,24,0.35)] backdrop-blur-xl">
       <div className="flex items-center justify-between">
         <span className="label">your browser</span>
         <span className="chip">
@@ -53,7 +54,7 @@ function SplitVisual() {
       <div className="space-y-2">
         {shares.map((s) => (
           <div key={s.n} className="flex items-center gap-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-ink-2)] px-3 py-2.5">
-            <span className="num grid h-7 w-7 shrink-0 place-items-center rounded-md text-xs font-bold text-[var(--color-ink)]" style={{ background: s.c }}>
+            <span className="num grid h-7 w-7 shrink-0 place-items-center rounded-md text-xs font-bold text-white" style={{ background: s.c }}>
               {s.n}
             </span>
             <span className="num truncate text-[12.5px] text-[var(--color-mute)]">{s.hex}</span>
@@ -137,8 +138,9 @@ const HONEST = [
 export default function Landing() {
   return (
     <div className="relative overflow-x-hidden">
+      <Ambient />
       {/* nav */}
-      <header className="fixed top-0 right-0 left-0 z-30 border-b border-[var(--color-line)]/60 bg-[var(--color-ink)]/70 backdrop-blur-md">
+      <header className="fixed top-0 right-0 left-0 z-30 border-b border-[var(--color-line)]/60 bg-white/60 backdrop-blur-xl">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
           <Link href="/" aria-label="Ript home">
             <Logo />
@@ -162,8 +164,6 @@ export default function Landing() {
 
       {/* hero */}
       <section className="relative pt-16">
-        <div className="glow pointer-events-none absolute inset-0 -z-10" />
-        <div className="grid-bg pointer-events-none absolute inset-0 -z-10 opacity-60" />
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-20 pb-16 md:pt-28 lg:grid-cols-[1.15fr_1fr]">
           <div className="rise">
             <span className="chip border-[var(--color-accent)]/40 text-[var(--color-text)]">

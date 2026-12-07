@@ -49,7 +49,7 @@ export function Header() {
   const lastFunding = funding[0];
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--color-line)] bg-[var(--color-ink)]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-20 border-b border-[var(--color-line)] bg-white/70 backdrop-blur-xl">
       <div className="flex h-14 items-center gap-3 px-3 md:gap-5 md:px-4">
         <Link href="/" aria-label="Ript home" className="shrink-0">
           <Logo size={20} />

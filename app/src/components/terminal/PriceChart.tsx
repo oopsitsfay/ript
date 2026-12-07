@@ -102,7 +102,7 @@ function LineChart({ rangeMs }: { rangeMs: number }) {
       >
         <defs>
           <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.28" />
+            <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.1" />
             <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -122,13 +122,13 @@ function LineChart({ rangeMs }: { rangeMs: number }) {
         {area && <path d={area} fill="url(#area)" />}
         {line && <path d={line} fill="none" stroke="var(--color-accent)" strokeWidth={1.8} strokeLinejoin="round" />}
         {prints.map((p) => (
-          <circle key={p.id} cx={x(p.t)} cy={y(p.p)} r={2.5 + 4 * Math.sqrt(p.v / maxV)} fill="var(--color-text)" fillOpacity={0.85} stroke="var(--color-ink)" strokeWidth={1.5} />
+          <circle key={p.id} cx={x(p.t)} cy={y(p.p)} r={2.5 + 4 * Math.sqrt(p.v / maxV)} fill="#fff" stroke="var(--color-text)" strokeWidth={1.6} />
         ))}
         {last && (
           <g>
             <line x1={PAD.l} x2={PAD.l + iw} y1={y(last[1])} y2={y(last[1])} stroke="var(--color-accent)" strokeOpacity={0.5} strokeDasharray="3 3" />
             <rect x={PAD.l + iw + 2} y={y(last[1]) - 10} width={PAD.r - 4} height={20} rx={4} fill="var(--color-accent)" />
-            <text x={PAD.l + iw + 8} y={y(last[1]) + 4} fontSize={11} fontWeight={600} fill="#0a0716" className="num">
+            <text x={PAD.l + iw + 8} y={y(last[1]) + 4} fontSize={11} fontWeight={600} fill="#fff" className="num">
               {last[1].toFixed(2)}
             </text>
             <circle cx={x(last[0])} cy={y(last[1])} r={3.5} fill="var(--color-accent)" className="pulse" />
@@ -191,7 +191,7 @@ export function PriceChart() {
                 <span className="h-0.5 w-3.5 rounded bg-[var(--color-accent)]" /> mark
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[var(--color-text)]" /> batch clearing price (size = volume)
+                <span className="h-2 w-2 rounded-full border-[1.5px] border-[var(--color-text)] bg-white" /> batch clearing price (size = volume)
               </span>
             </>
           ) : (

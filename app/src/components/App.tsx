@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Providers } from "./Providers";
 import { Header } from "./Header";
+import { Ambient } from "./Ambient";
 import { AccountPanel } from "./AccountPanel";
 import { TradePanel } from "./TradePanel";
 import { PositionPanel } from "./PositionPanel";
@@ -114,6 +115,7 @@ function Body() {
   const { error, config } = useMarket();
   return (
     <div className="min-h-screen">
+      <Ambient quiet />
       <Header />
       {error && !config && (
         <div className="mx-auto max-w-3xl p-6">

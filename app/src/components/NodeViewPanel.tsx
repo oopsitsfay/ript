@@ -53,7 +53,7 @@ export function NodeViewPanel({ bare = false }: { bare?: boolean }) {
           <div>
             <div className="label mb-1">orders (D / S shares)</div>
             {view.recentOrders.slice(0, 5).map((o, i) => (
-              <div key={`${o.batchId}-${i}-${o.D[0]}`} className="flash mb-1 rounded bg-[var(--color-ink)] p-1.5">
+              <div key={`${o.batchId}-${i}-${o.D[0]}`} className="flash mb-1 rounded bg-[var(--color-ink-2)] p-1.5">
                 <div className="text-[var(--color-mute)]">
                   batch {o.batchId} · acct {o.account}
                 </div>
@@ -66,7 +66,7 @@ export function NodeViewPanel({ bare = false }: { bare?: boolean }) {
           <div>
             <div className="label mb-1">positions (pos / cost shares) · {view.accounts} accounts</div>
             {view.positions.slice(0, 5).map((p) => (
-              <div key={p.account} className="mb-1 rounded bg-[var(--color-ink)] p-1.5">
+              <div key={p.account} className="mb-1 rounded bg-[var(--color-ink-2)] p-1.5">
                 <span className="text-[var(--color-mute)]">{p.account}</span> <span className="break-all">{p.pos}</span>
                 <div className="break-all text-[var(--color-mute)]">{p.cost}</div>
               </div>

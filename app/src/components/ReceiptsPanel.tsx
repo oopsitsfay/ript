@@ -34,7 +34,7 @@ export function ReceiptsPanel({ bare = false }: { bare?: boolean }) {
             const s = statusOf(o);
             const id = o.receipt.orderId;
             return (
-              <li key={id} className="rounded-lg bg-[var(--color-ink)] p-3 text-xs">
+              <li key={id} className="rounded-lg border border-[var(--color-line)] bg-white/70 p-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className={o.order.side === "buy" ? "text-[var(--color-long)]" : "text-[var(--color-short)]"}>{o.order.side === "buy" ? "Long" : "Short"}</span>{" "}

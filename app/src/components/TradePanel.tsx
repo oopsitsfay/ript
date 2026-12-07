@@ -80,13 +80,13 @@ export function TradePanel() {
     <section className="panel p-4">
       <div className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] border border-[var(--color-line)] bg-[var(--color-ink-2)] p-[3px]">
         <button
-          className={`rounded-[7px] py-2 text-sm font-semibold transition ${long ? "bg-[var(--color-long)] text-[#03130d]" : "text-[var(--color-mute)] hover:text-[var(--color-text)]"}`}
+          className={`rounded-[7px] py-2 text-sm font-semibold transition ${long ? "bg-[var(--color-long)] text-white" : "text-[var(--color-mute)] hover:text-[var(--color-text)]"}`}
           onClick={() => setSide("buy")}
         >
           Long
         </button>
         <button
-          className={`rounded-[7px] py-2 text-sm font-semibold transition ${!long ? "bg-[var(--color-short)] text-[#1a0308]" : "text-[var(--color-mute)] hover:text-[var(--color-text)]"}`}
+          className={`rounded-[7px] py-2 text-sm font-semibold transition ${!long ? "bg-[var(--color-short)] text-white" : "text-[var(--color-mute)] hover:text-[var(--color-text)]"}`}
           onClick={() => setSide("sell")}
         >
           Short
@@ -178,7 +178,7 @@ export function TradePanel() {
 
       <button
         className={`w-full rounded-[10px] py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
-          problem ? "bg-[var(--color-panel-2)] text-[var(--color-mute)]" : long ? "bg-[var(--color-long)] text-[#03130d] hover:brightness-110" : "bg-[var(--color-short)] text-[#1a0308] hover:brightness-110"
+          problem ? "bg-[var(--color-panel-2)] text-[var(--color-mute)]" : long ? "bg-[var(--color-long)] text-white hover:brightness-95" : "bg-[var(--color-short)] text-white hover:brightness-95"
         }`}
         disabled={!!problem || !!t.busy}
         onClick={submit}

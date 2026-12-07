@@ -2,29 +2,33 @@
 
 /* ------------------------------------------------------------------ tokens */
 @theme {
-  --color-ink: #07080b;
-  --color-ink-2: #0c0e13;
-  --color-panel: #101319;
-  --color-panel-2: #151922;
-  --color-line: #1f2430;
-  --color-line-2: #2a3140;
-  --color-mute: #7d8699;
-  --color-dim: #556072;
-  --color-text: #e9ecf2;
-  --color-long: #22d39a;
-  --color-short: #ff5470;
-  --color-accent: #9a8cff;
-  --color-accent-2: #5be1ff;
-  --color-warn: #f5b94a;
+  /* light: glowing white canvas, black type and buttons */
+  --color-ink: #fbfbfd;
+  --color-ink-2: #f3f4f8;
+  --color-panel: rgba(255, 255, 255, 0.74);
+  --color-panel-2: #eef0f5;
+  --color-line: rgba(12, 14, 24, 0.08);
+  --color-line-2: rgba(12, 14, 24, 0.15);
+  --color-mute: #565c6b;
+  --color-dim: #8b909d;
+  --color-text: #0a0a0c;
+  --color-long: #0b9a6a;
+  --color-short: #e0294a;
+  --color-accent: #0a0a0c;
+  --color-accent-2: #6d7282;
+  --color-warn: #b0650b;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
-html,
-body {
+html {
   background: var(--color-ink);
+}
+/* transparent, so the fixed .ambient layer (z-index −1) shows through */
+body {
+  background: transparent;
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -45,7 +49,12 @@ body {
 .panel {
   background: var(--color-panel);
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(12, 14, 24, 0.04),
+    0 10px 30px -12px rgba(12, 14, 24, 0.1);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
 }
 
 .label {
@@ -76,7 +85,8 @@ body {
   font-size: 13.5px;
   font-weight: 600;
   border: 1px solid var(--color-line-2);
-  background: var(--color-panel-2);
+  background: #fff;
+  color: var(--color-text);
   transition:
     background 0.15s,
     border-color 0.15s,
@@ -84,7 +94,7 @@ body {
     transform 0.05s;
 }
 .btn:hover:not(:disabled) {
-  border-color: var(--color-mute);
+  border-color: var(--color-text);
 }
 .btn:active:not(:disabled) {
   transform: translateY(1px);
@@ -94,13 +104,16 @@ body {
   cursor: not-allowed;
 }
 .btn-primary {
-  background: var(--color-accent);
-  border-color: transparent;
-  color: #0a0716;
+  background: #0a0a0c;
+  border-color: #0a0a0c;
+  color: #fff;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.15) inset,
+    0 8px 20px -8px rgba(10, 10, 12, 0.45);
 }
 .btn-primary:hover:not(:disabled) {
-  background: #ada1ff;
-  border-color: transparent;
+  background: #26272d;
+  border-color: #26272d;
 }
 .btn-ghost {
   background: transparent;
@@ -108,7 +121,7 @@ body {
 
 .input {
   width: 100%;
-  background: var(--color-ink-2);
+  background: #fff;
   border: 1px solid var(--color-line);
   border-radius: 9px;
   padding: 9px 11px;
@@ -143,9 +156,11 @@ body {
     color 0.15s;
 }
 .seg > button[data-on="true"] {
-  background: var(--color-panel-2);
+  background: #fff;
   color: var(--color-text);
-  box-shadow: 0 0 0 1px var(--color-line-2);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 2px 6px -2px rgba(12, 14, 24, 0.15);
 }
 
 /* status chip */
@@ -168,7 +183,7 @@ input[type="range"].lev {
   appearance: none;
   height: 4px;
   border-radius: 4px;
-  background: linear-gradient(to right, var(--color-accent) var(--p, 50%), var(--color-line-2) var(--p, 50%));
+  background: linear-gradient(to right, var(--color-accent) var(--p, 50%), rgba(12, 14, 24, 0.12) var(--p, 50%));
   outline: none;
 }
 input[type="range"].lev::-webkit-slider-thumb {
@@ -176,15 +191,16 @@ input[type="range"].lev::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--color-text);
+  background: #fff;
   border: 3px solid var(--color-accent);
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(12, 14, 24, 0.25);
 }
 input[type="range"].lev::-moz-range-thumb {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--color-text);
+  background: #fff;
   border: 3px solid var(--color-accent);
   cursor: pointer;
 }
@@ -261,21 +277,190 @@ input[type="range"].lev::-moz-range-thumb {
 
 .glow {
   background:
-    radial-gradient(40% 50% at 30% 20%, color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 70%),
-    radial-gradient(35% 45% at 75% 30%, color-mix(in srgb, var(--color-accent-2) 16%, transparent), transparent 70%);
+    radial-gradient(45% 55% at 50% 0%, rgba(255, 255, 255, 0.95), transparent 70%),
+    radial-gradient(30% 40% at 20% 30%, rgba(196, 206, 255, 0.35), transparent 70%),
+    radial-gradient(30% 40% at 80% 30%, rgba(196, 206, 255, 0.35), transparent 70%);
 }
 
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
 .gradient-text {
-  background: linear-gradient(100deg, var(--color-text) 30%, var(--color-accent) 65%, var(--color-accent-2));
+  background: linear-gradient(100deg, #0a0a0c 0%, #0a0a0c 38%, #9aa0ae 50%, #0a0a0c 62%, #0a0a0c 100%);
+  background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: shimmer 7s linear infinite;
+}
+
+/* ---------------------------------------------------- ambient background
+ * A glowing white canvas that moves in mirror symmetry around the centre line:
+ * paired glows drift as reflections of each other, concentric rings breathe from
+ * the centre and a faint light fan turns slowly behind everything.
+ */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 50% 30%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(130% 100% at 50% 20%, #f8f9fc 0%, #eef0f6 55%, #e6e9f1 100%);
+}
+.ambient > span {
+  position: absolute;
+  display: block;
+}
+.ambient .orb {
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.95;
+}
+.ambient .orb.tl {
+  left: -18vmax;
+  top: -22vmax;
+  background: radial-gradient(circle, #ccd6ff 0%, rgba(204, 214, 255, 0) 62%);
+  animation: drift-l 24s ease-in-out infinite alternate;
+}
+.ambient .orb.tr {
+  right: -18vmax;
+  top: -22vmax;
+  background: radial-gradient(circle, #ccd6ff 0%, rgba(204, 214, 255, 0) 62%);
+  animation: drift-r 24s ease-in-out infinite alternate;
+}
+.ambient .orb.bl {
+  left: -14vmax;
+  bottom: -30vmax;
+  background: radial-gradient(circle, #ecdcff 0%, rgba(236, 220, 255, 0) 62%);
+  animation: drift-r 30s ease-in-out infinite alternate-reverse;
+}
+.ambient .orb.br {
+  right: -14vmax;
+  bottom: -30vmax;
+  background: radial-gradient(circle, #ecdcff 0%, rgba(236, 220, 255, 0) 62%);
+  animation: drift-l 30s ease-in-out infinite alternate-reverse;
+}
+/* mirror pairs: same path, reflected in x */
+@keyframes drift-l {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(9vmax, 6vmax) scale(1.12);
+  }
+  100% {
+    transform: translate(4vmax, 12vmax) scale(0.96);
+  }
+}
+@keyframes drift-r {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-9vmax, 6vmax) scale(1.12);
+  }
+  100% {
+    transform: translate(-4vmax, 12vmax) scale(0.96);
+  }
+}
+/* the glowing halo: a soft colour wheel turning around the centre, blurred into light */
+.ambient .halo {
+  left: 50%;
+  top: 30%;
+  width: 78vmin;
+  height: 78vmin;
+  margin: -39vmin 0 0 -39vmin;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #c7d2fe, #fbe3f1, #cfeafe, #e4dcff, #c7d2fe);
+  filter: blur(70px);
+  opacity: 0.85;
+  animation: spin 40s linear infinite;
+}
+.ambient .halo::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0) 75%);
+}
+.ambient .fan {
+  left: 50%;
+  top: 30%;
+  width: 180vmax;
+  height: 180vmax;
+  margin: -90vmax 0 0 -90vmax;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 1) 0deg 5deg, rgba(255, 255, 255, 0) 5deg 15deg);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 42%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 42%);
+  opacity: 0.8;
+  animation: spin 120s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ambient .rings {
+  left: 50%;
+  top: 30%;
+  width: 140vmax;
+  height: 140vmax;
+  margin: -70vmax 0 0 -70vmax;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 58px, rgba(12, 14, 24, 0.08) 58px 59px);
+  mask-image: radial-gradient(circle, black 0%, transparent 55%);
+  -webkit-mask-image: radial-gradient(circle, black 0%, transparent 55%);
+  animation: breathe 14s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.55;
+  }
+}
+.ambient .dots {
+  inset: 0;
+  background-image: radial-gradient(rgba(12, 14, 24, 0.13) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 30%, black 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 30%, black 0%, transparent 80%);
+}
+.ambient.quiet .orb,
+.ambient.quiet .halo {
+  opacity: 0.55;
+}
+.ambient.quiet .rings,
+.ambient.quiet .dots {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient * {
+    animation: none !important;
+  }
+  .gradient-text {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------ wallet modal */
 .wallet-adapter-button-trigger {
-  background: var(--color-accent) !important;
-  color: #0a0716 !important;
+  background: #0a0a0c !important;
+  color: #fff !important;
   height: 36px !important;
   padding: 0 14px !important;
   font-size: 13.5px !important;
@@ -283,11 +468,36 @@ input[type="range"].lev::-moz-range-thumb {
   border-radius: 9px !important;
 }
 .wallet-adapter-modal-wrapper {
-  background: var(--color-panel) !important;
+  background: #fff !important;
+  color: var(--color-text) !important;
   border: 1px solid var(--color-line-2);
+  box-shadow: 0 30px 80px -20px rgba(12, 14, 24, 0.35) !important;
   font-family: var(--font-sans) !important;
 }
-.wallet-adapter-dropdown-list {
-  background: var(--color-panel-2) !important;
+.wallet-adapter-modal-title,
+.wallet-adapter-modal-list .wallet-adapter-button {
+  color: var(--color-text) !important;
   font-family: var(--font-sans) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background: var(--color-ink-2) !important;
+}
+.wallet-adapter-modal-button-close {
+  background: var(--color-ink-2) !important;
+}
+.wallet-adapter-modal-button-close svg {
+  fill: var(--color-mute) !important;
+}
+.wallet-adapter-modal-overlay {
+  background: rgba(240, 242, 248, 0.6) !important;
+  backdrop-filter: blur(6px);
+}
+.wallet-adapter-dropdown-list {
+  background: #fff !important;
+  color: var(--color-text) !important;
+  box-shadow: 0 20px 50px -15px rgba(12, 14, 24, 0.3) !important;
+  font-family: var(--font-sans) !important;
+}
+.wallet-adapter-dropdown-list-item:hover {
+  background: var(--color-ink-2) !important;
 }
