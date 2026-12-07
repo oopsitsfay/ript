@@ -1,0 +1,19 @@
+[toolchain]
+package_manager = "pnpm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+ript_vault = "AoE2yVweGZVrtsruwwYERS1hQscBsRCD7ZbMGAA121m4"
+
+[programs.devnet]
+ript_vault = "AoE2yVweGZVrtsruwwYERS1hQscBsRCD7ZbMGAA121m4"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "pnpm --filter @ript/vault-client test"

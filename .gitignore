@@ -10,3 +10,6 @@ target/
 keys/
 data/
 test-ledger/
+.anchor/
+.surfpool/
+**/*.rs.bk
