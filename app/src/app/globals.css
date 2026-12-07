@@ -24,7 +24,8 @@
 }
 
 html {
-  background: var(--color-ink);
+  /* matches the ambient layer's edge, so a mobile toolbar collapsing never shows a seam */
+  background: #eef0f6;
 }
 /* transparent, so the fixed .ambient layer (z-index −1) shows through */
 body {
@@ -114,6 +115,9 @@ body {
 .btn-primary:hover:not(:disabled) {
   background: #26272d;
   border-color: #26272d;
+}
+.btn-pill {
+  border-radius: 9999px;
 }
 .btn-ghost {
   background: transparent;
@@ -306,7 +310,12 @@ input[type="range"].lev::-moz-range-thumb {
  */
 .ambient {
   position: fixed;
-  inset: 0;
+  /* taller than the screen: iOS/Android toolbars resize the viewport while scrolling,
+     and a layer sized to it shows a straight edge */
+  top: -15vh;
+  bottom: -15vh;
+  left: 0;
+  right: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
@@ -453,6 +462,64 @@ input[type="range"].lev::-moz-range-thumb {
     animation: none !important;
   }
   .gradient-text {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------- floating glass pills (landing nav) */
+.glass-pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    0 10px 30px -12px rgba(40, 46, 90, 0.28),
+    0 2px 6px -2px rgba(40, 46, 90, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+  animation: float-y 6s ease-in-out infinite;
+}
+/* slow liquid sheen sliding across the glass */
+.glass-pill::before {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  z-index: -1;
+  background:
+    radial-gradient(40% 60% at 30% 40%, rgba(199, 210, 254, 0.55), transparent 70%),
+    radial-gradient(35% 55% at 70% 60%, rgba(251, 227, 241, 0.5), transparent 70%);
+  animation: sheen 9s ease-in-out infinite alternate;
+}
+.glass-pill.r {
+  animation-delay: -3s;
+}
+.glass-pill.r::before {
+  animation-direction: alternate-reverse;
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes sheen {
+  from {
+    transform: translateX(-12%) rotate(0deg);
+  }
+  to {
+    transform: translateX(12%) rotate(8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-pill,
+  .glass-pill::before {
     animation: none;
   }
 }

@@ -140,12 +140,12 @@ export default function Landing() {
     <div className="relative overflow-x-hidden">
       <Ambient />
       {/* nav */}
-      <header className="fixed top-0 right-0 left-0 z-30 border-b border-[var(--color-line)]/60 bg-white/60 backdrop-blur-xl">
-        <nav className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
-          <Link href="/" aria-label="Ript home">
+      <header className="pointer-events-none fixed top-0 right-0 left-0 z-30 pt-[max(12px,env(safe-area-inset-top))]">
+        <nav className="mx-auto flex max-w-6xl items-center gap-3 px-3 md:px-5">
+          <Link href="/" aria-label="Ript home" className="glass-pill pointer-events-auto flex h-12 items-center px-4">
             <Logo />
           </Link>
-          <div className="hidden items-center gap-6 text-sm text-[var(--color-mute)] md:flex">
+          <div className="glass-pill pointer-events-auto mx-auto hidden h-12 items-center gap-6 px-6 text-sm text-[var(--color-mute)] md:flex">
             <a href="#problem" className="hover:text-[var(--color-text)]">Why</a>
             <a href="#how" className="hover:text-[var(--color-text)]">How it works</a>
             <a href="#privacy" className="hover:text-[var(--color-text)]">Privacy</a>
@@ -156,9 +156,11 @@ export default function Landing() {
               </a>
             )}
           </div>
-          <Link href="/trade/" className="btn btn-primary ml-auto">
-            Launch app <Arrow />
-          </Link>
+          <div className="glass-pill r pointer-events-auto ml-auto flex h-12 items-center p-1.5 md:ml-0">
+            <Link href="/trade/" className="btn btn-primary btn-pill h-full px-4">
+              Launch app <Arrow />
+            </Link>
+          </div>
         </nav>
       </header>
 
