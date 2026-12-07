@@ -10,6 +10,8 @@ Built for the Solana Foundation Perps & Prediction Markets Hackathon (submission
 
 ![Ript trading terminal](docs/ript-app.png)
 
+**Live demo (devnet):** app https://ript-tan.vercel.app · backend https://ript-backend.onrender.com/state
+
 Hosting: backend on Render (`render.yaml`, all services in one container), app on Vercel. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## How it works

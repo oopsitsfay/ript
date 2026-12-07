@@ -25,7 +25,7 @@ Costs on devnet: each on-chain batch commit pays ~0.00065 SOL rent from the sett
 
 ## 2. App on Vercel
 
-Project root `app/`, framework Next.js (static export). Build settings:
+Project root `app/`, Framework Preset **Other** (it is a static export; the Next.js preset looks for `.next` and fails with `NEXT_NO_ROUTES_MANIFEST`). Build settings:
 
 - Install: `cd .. && pnpm install --frozen-lockfile`
 - Build: `cd .. && pnpm --filter @ript/shares --filter @ript/runtime --filter @ript/vault-client build && pnpm --filter @ript/app build`
