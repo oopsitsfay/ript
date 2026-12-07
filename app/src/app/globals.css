@@ -457,6 +457,48 @@ input[type="range"].lev::-moz-range-thumb {
   }
 }
 
+/* --------------------------------------------------------- hanging sign */
+.glass-sign {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 18px 40px -16px rgba(12, 14, 24, 0.3);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+@keyframes drop-in {
+  from {
+    transform: translateY(-24px) rotate(-4deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.hang {
+  transform-origin: 50% 0;
+  animation:
+    drop-in 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both,
+    sway 5s ease-in-out 0.7s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hang {
+    animation: none;
+  }
+}
+
 /* ------------------------------------------------------------ wallet modal */
 .wallet-adapter-button-trigger {
   background: #0a0a0c !important;

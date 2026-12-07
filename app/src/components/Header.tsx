@@ -70,7 +70,7 @@ export function Header() {
               </div>
             )}
           </div>
-          <span className="font-semibold md:hidden">SOL-PERP</span>
+          <span className="hidden font-semibold whitespace-nowrap sm:inline md:hidden">SOL-PERP</span>
           <Stat label="Oracle" className="hidden md:block">
             <span className="num text-[var(--color-mute)]">
               {state?.oracle.source === "pyth" ? "Pyth " : ""}
@@ -114,11 +114,6 @@ export function Header() {
       </div>
       {state?.engine.halted && (
         <div className="bg-[var(--color-short)]/15 px-4 py-1 text-center text-xs text-[var(--color-short)]">sequencer halted: {state.engine.halted}</div>
-      )}
-      {override && (
-        <div className="bg-[var(--color-warn)]/10 px-4 py-1 text-center text-[11px] text-[var(--color-warn)]">
-          Demo mode: the mark price is overridden by the operator (used to demonstrate liquidations).
-        </div>
       )}
     </header>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Providers } from "./Providers";
 import { Header } from "./Header";
+import { DemoSign } from "./DemoSign";
 import { Ambient } from "./Ambient";
 import { AccountPanel } from "./AccountPanel";
 import { TradePanel } from "./TradePanel";
@@ -117,6 +118,7 @@ function Body() {
     <div className="min-h-screen">
       <Ambient quiet />
       <Header />
+      <DemoSign />
       {error && !config && (
         <div className="mx-auto max-w-3xl p-6">
           <div className="panel p-4 text-sm text-[var(--color-warn)]">{error}. Start the services (see README), then this page connects by itself.</div>
