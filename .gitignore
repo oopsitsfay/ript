@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+.anchor/
+.next/
+*.log
+.env
+.env.*
+!.env.example
+keys/
+data/
+test-ledger/
