@@ -36,22 +36,28 @@ _Last updated: 2026-12-07 (Phase 4)_
   - Sequencer `POST /faucet` (`FAUCET=1`): 1,000 mock USDC (and a little SOL if needed) per wallet per 10 min.
   - `docker compose up` now also runs the market maker and serves the app on :3000.
 
-## Not started
-
-- Phase 6: Arcium liquidation (fallback: single-node check behind a flag, labelled)
-- Phase 7: TEE node on Phala (optional)
-- Phase 8: README, demo script, polish
-
 - **Phase 5: Helius Rings → labelled fallback.** The free permissionless Default Ring is confidential, not anonymous: sender and recipient stay public, so it cannot unlink the wallet from the trading key (see README, "Why deposits are still public"). Deposits stay public and are labelled in the app; anonymous Custom Rings are on the roadmap.
 
-## Known gaps in Phase 3 (by design, fixed later)
+- **Phase 6: liquidations, labelled single-node fallback (Arcium on roadmap).** `pnpm demo:liquidation` passes on localnet:
+  - a fresh trader deposits 20 USDC and goes long 1 SOL at $150 (liquidation price $136.84, known only to the trader and the demo script);
+  - mark $138.84: not liquidated; mark $134.84: liquidated at the next check. Nodes b and c sealed their shares to node a, which answered yes for that account only (the short on the other side was not liquidated);
+  - all 3 nodes moved the position to the insurance account at the mark; the trader reads its own position as flat; node views are still all noise (`pnpm demo:bots` re-run on the same stack);
+  - `record_liquidation` landed on chain with only (trading account, batch id); `/liquidations` and the app's Liquidations panel show account, batch, mark and the transaction.
 
-- Withdrawal margin check reconstructs the withdrawing account's position in the sequencer (labelled fallback). Phase 6 moves it into Arcium.
-- No liquidations yet: the rule is implemented and tested in `packages/shares`; running it is Phase 6.
+## Not started
+
+- Arcium MPC for the liquidation and withdrawal checks (needs the Arcium toolchain; see DECISIONS 42)
+- Phase 7: TEE node on Phala (optional)
+- Phase 8: README, demo script, polish, hosting
+
+## Known gaps (labelled in the app)
+
+- Withdrawal margin check reconstructs the withdrawing account's position in the sequencer.
+- Liquidation check reconstructs positions on node a.
 
 - The public devnet RPC rate-limits (HTTP 429) when many clients share one IP. Set `RPC_URL` (services) and `NEXT_PUBLIC_RPC_URL` (app) to a private RPC such as Helius for the demo.
 - Orders are immediate-or-cancel per batch: unfilled size is cancelled at the batch's end (the receipt says how much filled).
 
 ## Next
 
-Phase 6: Arcium liquidation check (or the labelled single-node fallback).
+Arcium liquidation circuit if the toolchain install is approved; otherwise Phase 8 (polish, demo script, hosting).

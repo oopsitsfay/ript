@@ -23,13 +23,16 @@ import {
   mod,
   orderId,
   reconstruct,
+  split,
   signMessage,
   verifyRiskShare,
   verifySignedOrder,
   verifyWithdrawRequest,
   canWithdraw,
   DOMAIN,
+  INSURANCE_ACCOUNT,
   sha256Hex,
+  verifyMessage,
   toB64,
   canonicalJson,
   type Receipt,
@@ -48,6 +51,8 @@ export interface EngineConfig {
   fundingEvery: number;
   commitEvery: number;
   commitMax: number;
+  /** run the liquidation check every N batches (0 = off) */
+  liqEvery: number;
   maxOrdersPerAccountPerBatch: number;
   statePath: string;
 }
@@ -103,6 +108,23 @@ interface PersistedEngine {
   uncommitted: { start: number; batches: UncommittedBatch[] };
   history: BatchResult[];
   commits: { start: number; end: number; signature: string; at: number }[];
+  /** trading keys that have ever had an order in a processed batch (public: they sent orders) */
+  accounts?: string[];
+  batchesSinceLiq?: number;
+  liquidationId?: number;
+  liquidations?: Liquidation[];
+}
+
+/** Public record of a liquidation: account id and batch only. Never size or price of the position. */
+export interface Liquidation {
+  id: number;
+  account: string;
+  batchId: number;
+  mark: string;
+  checker: string;
+  at: number;
+  /** record_liquidation transaction, once confirmed */
+  signature?: string;
 }
 
 export type Broadcast = (event: Record<string, unknown>) => void;
@@ -303,6 +325,9 @@ export class Engine {
     if (orderIds.length > 0) result = await this.clear(b, orderIds);
 
     this.s.lastAppliedBatch = b.id;
+    const known = new Set(this.s.accounts ?? []);
+    for (const o of b.orders) known.add(o.account);
+    this.s.accounts = [...known];
     this.s.uncommitted.batches.push({ id: b.id, hash, price: result?.status === "cleared" ? result.price : "0", volume: result?.status === "cleared" ? result.V : "0" });
     if (result) {
       this.s.history.push(result);
@@ -310,6 +335,7 @@ export class Engine {
       this.broadcast({ type: "batch_result", ...result });
     }
     await this.maybeFunding();
+    await this.maybeLiquidations(b.id);
   }
 
   private async noFill(b: OpenBatch, orderIds: string[]): Promise<void> {
@@ -409,6 +435,82 @@ export class Engine {
     this.broadcast({ type: "funding", fundingId, fundingPpm: f.toString(), mark: mark.toString(), avgClearing: avg.toString(), oracle: oracle.micro.toString() });
   }
 
+  /* ----------------------------- liquidations ----------------------------- */
+
+  /**
+   * Hackathon fallback for the Arcium check (labelled in the UI): nodes b and c seal their
+   * shares to node a; node a reconstructs and returns one signed bit per account. The
+   * sequencer only relays ciphertexts and learns the bits. On "yes", every node moves the
+   * position to the insurance account at the public mark (linear on shares).
+   */
+  private async maybeLiquidations(batchId: number): Promise<void> {
+    if (!this.cfg.liqEvery) return;
+    this.s.batchesSinceLiq = (this.s.batchesSinceLiq ?? 0) + 1;
+    if (this.s.batchesSinceLiq < this.cfg.liqEvery) return;
+    this.s.batchesSinceLiq = 0;
+    const accounts = (this.s.accounts ?? []).filter((a) => a !== INSURANCE_ACCOUNT);
+    const mark = this.oracle.mark();
+    if (!accounts.length || !mark) return;
+
+    let yes: string[];
+    let checker: string;
+    try {
+      ({ yes, checker } = await this.checkLiquidations(accounts, mark.micro));
+    } catch (e) {
+      // A failed check changes no state; the next round retries.
+      this.log.warn(`liquidation check after batch ${batchId} failed: ${(e as Error).message}`);
+      return;
+    }
+    for (const account of yes) {
+      const id = (this.s.liquidationId ?? -1) + 1;
+      // Must reach all 3 nodes (idempotent by id); failure halts like any node update.
+      const masks = split(0n); // random, sums to 0: the account's flat position is still noise on each node
+      await allNodes(this.nodes, (n) => n.liquidate({ liquidationId: id, account, mark: mark.micro.toString(), zeroMask: masks[this.nodes.indexOf(n)]!.toString() }), 5);
+      this.s.liquidationId = id;
+      const rec: Liquidation = { id, account, batchId, mark: mark.micro.toString(), checker, at: Date.now() };
+      (this.s.liquidations ??= []).push(rec);
+      if (this.s.liquidations.length > 200) this.s.liquidations.shift();
+      this.persist();
+      this.log.info(`liquidated ${account} after batch ${batchId}`);
+      this.broadcast({ type: "liquidation", ...rec });
+      void this.recordOnChain(rec);
+    }
+  }
+
+  private async checkLiquidations(accounts: string[], mark: bigint): Promise<{ yes: string[]; checker: string }> {
+    const checkId = sha256Hex(`${this.s.lastAppliedBatch}:${Date.now()}:${Math.random()}`);
+    const [a, ...others] = this.nodes;
+    const sealed = await Promise.all(others.map((n) => n.liqShares({ checkId, accounts })));
+    const collateral = await Promise.all(accounts.map(async (account) => ({ account, collateral: ((await this.chain.trader(account))?.collateral ?? 0n).toString() })));
+    const signed = await a!.liqCheck({ checkId, mark: mark.toString(), accounts: collateral, sealed: sealed.map((x) => ({ node: x.node, box: x.box })) });
+    const r = signed.result;
+    if (r?.domain !== DOMAIN.liqResult || r.checkId !== checkId || r.mark !== mark.toString()) throw new Error("liquidation result for another check");
+    if (!verifyMessage(this.chainCfg.nodeSignKeys[0]!.toBytes(), r, signed.signature)) throw new Error("bad signature on liquidation result");
+    if (r.results.length !== accounts.length || r.results.some((x, i) => x.account !== accounts[i])) throw new Error("liquidation result does not match accounts");
+    return { yes: r.results.filter((x) => x.liquidate).map((x) => x.account), checker: r.checker };
+  }
+
+  /** record_liquidation on chain (account id + batch id only). Retries; never blocks clearing. */
+  private async recordOnChain(rec: Liquidation): Promise<void> {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        rec.signature = await this.chain.recordLiquidation(rec.account, rec.batchId);
+        this.persist();
+        this.broadcast({ type: "liquidation_recorded", id: rec.id, account: rec.account, batchId: rec.batchId, signature: rec.signature });
+        return;
+      } catch (e) {
+        const msg = (e as Error).message;
+        if (/already in use/.test(msg)) return;
+        this.log.warn(`record_liquidation ${rec.account}@${rec.batchId} failed: ${msg}`);
+        await new Promise((r) => setTimeout(r, 1_000 * 2 ** attempt));
+      }
+    }
+  }
+
+  liquidations(limit: number): Liquidation[] {
+    return (this.s.liquidations ?? []).slice(-limit).reverse();
+  }
+
   /* ------------------------------- commits ------------------------------- */
 
   private async maybeCommit(): Promise<void> {
@@ -496,6 +598,7 @@ export class Engine {
       lastAppliedBatch: this.s.lastAppliedBatch,
       backstop: this.s.backstop,
       fundingId: this.s.fundingId,
+      liquidations: { checker: this.cfg.liqEvery ? "node-a (fallback)" : "off", every: this.cfg.liqEvery, count: this.s.liquidations?.length ?? 0 },
       uncommitted: { start: this.s.uncommitted.start, count: this.s.uncommitted.batches.length },
       lastCommit: this.s.commits[this.s.commits.length - 1] ?? null,
       halted: this.halted,

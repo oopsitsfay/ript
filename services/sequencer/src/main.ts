@@ -7,6 +7,7 @@
  *   POST /shares/:node        relay an account request to a node (reply is sealed to the trader)
  *   GET  /node-view/:node     what a node sees (noise)
  *   GET  /batches?limit=      recent public batch results
+ *   GET  /liquidations        liquidated account ids and batch ids (never sizes or prices)
  *   GET  /state               engine + oracle status
  *   GET  /config              chain config the client needs (node box keys, program, mint)
  *   POST /faucet              (FAUCET=1) devnet test USDC + a little SOL for a wallet
@@ -74,6 +75,7 @@ async function main(): Promise<void> {
       fundingEvery: num("FUNDING_EVERY", 10),
       commitEvery: num("COMMIT_EVERY", 10),
       commitMax: num("COMMIT_MAX", 900),
+      liqEvery: num("LIQ_EVERY", 5),
       maxOrdersPerAccountPerBatch: num("MAX_ORDERS_PER_ACCOUNT", 4),
       statePath: join(DATA_DIR, "sequencer", "state.json"),
     },
@@ -126,6 +128,8 @@ async function main(): Promise<void> {
   app.get<{ Params: { node: string } }>("/node-view/:node", async (req) => nodeParam(req.params.node).view());
 
   app.get<{ Querystring: { limit?: string } }>("/batches", async (req) => engine.history(Math.min(200, Number(req.query.limit ?? 50))));
+
+  app.get<{ Querystring: { limit?: string } }>("/liquidations", async (req) => engine.liquidations(Math.min(200, Number(req.query.limit ?? 50))));
 
   app.get("/state", async () => {
     const health = await Promise.all(nodes.map((n) => n.health().catch((e: Error) => ({ ok: false, node: n.id, error: e.message }))));

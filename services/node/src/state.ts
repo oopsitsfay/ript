@@ -5,8 +5,13 @@
  */
 
 import {
+  add,
   applyFill,
   applyFunding,
+  COST_SCALE,
+  mod,
+  mul,
+  sub,
   K,
   nodeFill,
   nodeSum,
@@ -33,6 +38,8 @@ export interface PersistedState {
   batches: Record<string, StoredBatch>;
   lastBatch: number;
   lastFundingId: number;
+  /** highest liquidation applied (idempotency) */
+  lastLiquidationId?: number;
 }
 
 export const emptyState = (node: "a" | "b" | "c"): PersistedState => ({
@@ -121,6 +128,23 @@ export class NodeState {
       this.setPosition(account, applyFunding(this.position(account), fundingPpm, mark));
     }
     this.s.lastFundingId = fundingId;
+    return { applied: true };
+  }
+
+  /**
+   * Liquidation: the insurance account takes over the position at the public mark.
+   * Linear in the shares, so no node learns anything:
+   *   account:   pos → zeroMask (masks of the 3 nodes sum to 0), cost → cost − pos·mark·CS
+   *   insurance: pos += pos, cost += pos·mark·CS
+   */
+  liquidate(liquidationId: number, account: string, insurance: string, mark: bigint, zeroMask: bigint): { applied: boolean } {
+    if (liquidationId <= (this.s.lastLiquidationId ?? -1)) return { applied: false };
+    const p = this.position(account);
+    const value = mul(p.pos, mod(mark * COST_SCALE));
+    const ins = this.position(insurance);
+    this.setPosition(insurance, { pos: add(ins.pos, p.pos), cost: add(ins.cost, value) });
+    this.setPosition(account, { pos: mod(zeroMask), cost: sub(p.cost, value) });
+    this.s.lastLiquidationId = liquidationId;
     return { applied: true };
   }
 

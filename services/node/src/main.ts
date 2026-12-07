@@ -9,6 +9,9 @@
  *   POST /control/apply          (sequencer-signed) apply public clearing results
  *   POST /control/funding        (sequencer-signed) apply a public funding rate
  *   POST /control/risk-shares    (sequencer-signed) node-signed position share for a risk check
+ *   POST /control/liq-shares     (sequencer-signed, nodes b, c) shares of several accounts, sealed to node a
+ *   POST /control/liq-check      (sequencer-signed, node a; LIQ_FALLBACK=0 turns off) liquidate yes/no per account
+ *   POST /control/liquidate      (sequencer-signed) insurance account takes over a position at mark
  *   POST /account                (account-signed) this node's share, encrypted to the trader
  *   GET  /view                   raw shares: what this node sees (noise)
  *   GET  /health
@@ -20,7 +23,13 @@ import { PublicKey } from "@solana/web3.js";
 import {
   canonicalJson,
   DOMAIN,
+  INSURANCE_ACCOUNT,
+  isLiquidatable,
+  open,
   openOrderShare,
+  reconstructPosition,
+  signMessage,
+  verifyMessage,
   orderId,
   seal,
   signRiskShare,
@@ -32,6 +41,13 @@ import {
   type ApplyBody,
   type ControlAction,
   type FundingBody,
+  type LiqBundle,
+  type LiqCheckBody,
+  type LiqResult,
+  type LiqSharesBody,
+  type LiquidateBody,
+  type SignedLiqBundle,
+  type SignedLiqResult,
   type NodeOrder,
   type RiskSharesBody,
   type SignedAccountRequest,
@@ -49,6 +65,9 @@ const NODE_INDEX = NODE_IDS.indexOf(NODE_ID);
 const PORT = Number(process.env.PORT ?? 7001 + NODE_INDEX);
 const HOST = process.env.HOST ?? "0.0.0.0";
 const STATE_PATH = join(DATA_DIR, `node-${NODE_ID}`, "state.json");
+/** Hackathon fallback for Arcium: node a reconstructs positions to answer liquidation checks. */
+const LIQ_FALLBACK = process.env.LIQ_FALLBACK !== "0";
+const CHECKER: NodeId = "a";
 
 async function main(): Promise<void> {
   const keys = nodeKeys(NODE_ID);
@@ -142,6 +161,81 @@ async function main(): Promise<void> {
       lastBatch: state.s.lastBatch,
       ts: Date.now(),
     });
+  });
+
+  /* ---------------- liquidations ---------------- */
+
+  app.post("/control/liq-shares", async (req, reply) => {
+    const b = control<LiqSharesBody>(req.body, "liq-shares");
+    if (NODE_ID === CHECKER) return fail(reply, 400, "the checker does not seal shares to itself");
+    const bundle: LiqBundle = {
+      domain: DOMAIN.liqBundle,
+      node: NODE_ID,
+      checkId: b.checkId,
+      lastBatch: state.s.lastBatch,
+      shares: b.accounts.map((account) => {
+        const p = state.position(account);
+        return { account, pos: p.pos.toString(), cost: p.cost.toString() };
+      }),
+    };
+    const signed: SignedLiqBundle = { bundle, signature: signMessage(keys.sign.secretKey, bundle) };
+    // Sealed to the checker's box key from chain: the sequencer relays it but cannot read it.
+    const checkerBox = Uint8Array.from(cfg.nodeBoxKeys[NODE_IDS.indexOf(CHECKER)]!);
+    return { node: NODE_ID, box: seal(checkerBox, new TextEncoder().encode(canonicalJson(signed))) };
+  });
+
+  app.post("/control/liq-check", async (req, reply) => {
+    const b = control<LiqCheckBody>(req.body, "liq-check");
+    if (NODE_ID !== CHECKER || !LIQ_FALLBACK) return fail(reply, 400, "liquidation check not enabled on this node");
+    const bundles = new Map<string, LiqBundle>();
+    for (const sealed of b.sealed) {
+      let signed: SignedLiqBundle;
+      try {
+        signed = JSON.parse(new TextDecoder().decode(open(keys.box.secretKey, sealed.box))) as SignedLiqBundle;
+      } catch (e) {
+        return fail(reply, 400, `bundle from ${sealed.node}: ${(e as Error).message}`);
+      }
+      const bn = signed.bundle;
+      const signKey = cfg.nodeSignKeys[NODE_IDS.indexOf(sealed.node)]!.toBytes();
+      if (bn?.domain !== DOMAIN.liqBundle || bn.node !== sealed.node || bn.checkId !== b.checkId) {
+        return fail(reply, 400, `bundle from ${sealed.node} is for another check`);
+      }
+      if (!verifyMessage(signKey, bn, signed.signature)) return fail(reply, 401, `bad signature on bundle from ${sealed.node}`);
+      if (bn.lastBatch !== state.s.lastBatch) {
+        return fail(reply, 409, `node ${sealed.node} is at batch ${bn.lastBatch}, node a at ${state.s.lastBatch}`);
+      }
+      bundles.set(sealed.node, bn);
+    }
+    if (bundles.size !== 2) return fail(reply, 400, "need bundles from nodes b and c");
+    const mark = BigInt(b.mark);
+    const results = b.accounts.map(({ account, collateral }) => {
+      const shares = [state.position(account)];
+      for (const bn of bundles.values()) {
+        const s = bn.shares.find((x) => x.account === account);
+        if (!s) throw Object.assign(new Error(`bundle missing ${account}`), { statusCode: 400 });
+        shares.push({ pos: BigInt(s.pos), cost: BigInt(s.cost) });
+      }
+      const { pos, cost } = reconstructPosition(shares);
+      // Only the bit leaves this function. Positions are not logged or stored.
+      return { account, liquidate: isLiquidatable(pos, cost, mark, BigInt(collateral)) };
+    });
+    const result: LiqResult = {
+      domain: DOMAIN.liqResult,
+      checker: `node-${NODE_ID} (fallback)`,
+      checkId: b.checkId,
+      mark: b.mark,
+      lastBatch: state.s.lastBatch,
+      results,
+    };
+    const signed: SignedLiqResult = { result, signature: signMessage(keys.sign.secretKey, result) };
+    return signed;
+  });
+
+  app.post("/control/liquidate", async (req) => {
+    const b = control<LiquidateBody>(req.body, "liquidate");
+    const r = state.liquidate(b.liquidationId, b.account, INSURANCE_ACCOUNT, BigInt(b.mark), BigInt(b.zeroMask));
+    persist();
+    return { ok: true, ...r };
   });
 
   app.post("/account", async (req, reply) => {

@@ -9,6 +9,7 @@ import { ReceiptsPanel } from "./ReceiptsPanel";
 import { BatchFeed } from "./BatchFeed";
 import { NodeViewPanel } from "./NodeViewPanel";
 import { PrivacyPanel } from "./PrivacyPanel";
+import { LiquidationsPanel } from "./LiquidationsPanel";
 import { useMarket } from "./MarketProvider";
 
 function Body() {
@@ -33,6 +34,7 @@ function Body() {
         </div>
         <div className="flex flex-col gap-4">
           <NodeViewPanel />
+          <LiquidationsPanel />
           <PrivacyPanel />
         </div>
       </main>

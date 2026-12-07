@@ -69,6 +69,7 @@ export interface SeqState {
     lastAppliedBatch: number;
     backstop: { pos: string; cost: string };
     fundingId: number;
+    liquidations?: { checker: string; every: number; count: number };
     uncommitted: { start: number; count: number };
     lastCommit: { start: number; end: number; signature: string; at: number } | null;
     halted: string | null;
@@ -76,6 +77,17 @@ export interface SeqState {
   oracle: { source: string; override: string | null; oracle: string | null; publishTime: number | null; error: string | null };
   mark: string | null;
   nodes: { ok: boolean; node: string; lastBatch?: number; error?: string }[];
+}
+
+/** Public liquidation record: account id and batch only, never size, entry or liquidation price. */
+export interface Liquidation {
+  id: number;
+  account: string;
+  batchId: number;
+  mark: string;
+  checker: string;
+  at: number;
+  signature?: string;
 }
 
 export class ApiError extends Error {
@@ -112,6 +124,7 @@ export const api = {
   batch: () => call<PublicBatch>("/batch"),
   batches: (limit = 30) => call<BatchResult[]>(`/batches?limit=${limit}`),
   state: () => call<SeqState>("/state"),
+  liquidations: (limit = 30) => call<Liquidation[]>(`/liquidations?limit=${limit}`),
   nodeView: (node: string) => call<NodeView>(`/node-view/${node}`),
   order: (o: unknown) => call<{ receipt: Receipt; signature: string }>("/order", { method: "POST", body: JSON.stringify(o) }),
   shares: (node: string, req: unknown) => call<{ epk: string; nonce: string; ct: string }>(`/shares/${node}`, { method: "POST", body: JSON.stringify(req) }),

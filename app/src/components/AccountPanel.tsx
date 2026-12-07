@@ -141,7 +141,7 @@ export function AccountPanel() {
         </div>
         <p className="mt-1 text-[11px] leading-snug text-[var(--color-mute)]">
           Margin-checked before the settlement key signs. Hackathon fallback: the sequencer rebuilds this account&apos;s position for the check, so it sees it at
-          withdrawal time. Arcium replaces this (Phase 6).
+          withdrawal time. Arcium MPC replaces this (roadmap).
         </p>
       </div>
 

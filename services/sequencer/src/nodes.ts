@@ -6,10 +6,14 @@ import {
   type ApplyBody,
   type ControlAction,
   type FundingBody,
+  type LiqCheckBody,
+  type LiqSharesBody,
+  type LiquidateBody,
   type NodeOrder,
   type RiskSharesBody,
   type Sealed,
   type SignedAccountRequest,
+  type SignedLiqResult,
   type SignedRiskShare,
   type SumBody,
 } from "@ript/shares";
@@ -45,6 +49,20 @@ export class NodeClient {
 
   riskShares(body: RiskSharesBody): Promise<SignedRiskShare> {
     return this.control("risk-shares", body);
+  }
+
+  /** Nodes b, c: their shares of these accounts, sealed to node a (unreadable here). */
+  liqShares(body: LiqSharesBody): Promise<{ node: "b" | "c"; box: Sealed }> {
+    return this.control("liq-shares", body);
+  }
+
+  /** Node a (fallback checker): one signed yes/no per account. */
+  liqCheck(body: LiqCheckBody): Promise<SignedLiqResult> {
+    return this.control("liq-check", body, 10_000);
+  }
+
+  liquidate(body: LiquidateBody): Promise<{ ok: true; applied: boolean }> {
+    return this.control("liquidate", body);
   }
 
   /** Relay an account request; the answer is sealed to the trader, unreadable here. */

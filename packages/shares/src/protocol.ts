@@ -73,6 +73,8 @@ export const DOMAIN = {
   control: "ript:control:v1",
   riskShare: "ript:risk-share:v1",
   receipt: "ript:receipt:v1",
+  liqBundle: "ript:liq-bundle:v1",
+  liqResult: "ript:liq-result:v1",
 } as const;
 
 /** How far a signed request's timestamp may be from the verifier's clock. */
@@ -239,7 +241,7 @@ export function verifyWithdrawRequest(r: SignedWithdrawRequest, now = Date.now()
 
 /* ---------------------------- control calls ---------------------------- */
 
-export type ControlAction = "sum" | "apply" | "funding" | "risk-shares";
+export type ControlAction = "sum" | "apply" | "funding" | "risk-shares" | "liq-shares" | "liq-check" | "liquidate";
 
 export interface Control<T = unknown> {
   domain: typeof DOMAIN.control;
@@ -331,4 +333,61 @@ export function verifyRiskShare(s: SignedRiskShare, nodePublicKey: Uint8Array, n
   if (s.share.node !== node) return "share from wrong node";
   if (s.share.requestId !== requestId) return "share for another request";
   return verifyMessage(nodePublicKey, s.share, s.signature) ? null : "bad node signature";
+}
+
+/* ------------------------------ liquidations ------------------------------ */
+
+/** Pseudo-account that takes over liquidated positions. Held as shares like any account. */
+export const INSURANCE_ACCOUNT = "ript-insurance";
+
+/** Ask a node for its shares of several accounts, sealed to the checker (node a in the fallback). */
+export interface LiqSharesBody {
+  checkId: string;
+  accounts: string[];
+}
+
+/** What a node seals to the checker: its shares of the accounts, signed by the node. */
+export interface LiqBundle {
+  domain: typeof DOMAIN.liqBundle;
+  node: "a" | "b" | "c";
+  checkId: string;
+  lastBatch: number;
+  shares: { account: string; pos: string; cost: string }[];
+}
+
+export interface SignedLiqBundle {
+  bundle: LiqBundle;
+  signature: string;
+}
+
+/** Fallback check on node a: the other nodes' sealed bundles plus public mark and collateral. */
+export interface LiqCheckBody {
+  checkId: string;
+  mark: string;
+  accounts: { account: string; collateral: string }[];
+  /** SignedLiqBundle JSON from nodes b and c, each sealed to node a's box key */
+  sealed: { node: "b" | "c"; box: { epk: string; nonce: string; ct: string } }[];
+}
+
+/** The only thing the check reveals: one bit per account. */
+export interface LiqResult {
+  domain: typeof DOMAIN.liqResult;
+  checker: string;
+  checkId: string;
+  mark: string;
+  lastBatch: number;
+  results: { account: string; liquidate: boolean }[];
+}
+
+export interface SignedLiqResult {
+  result: LiqResult;
+  signature: string;
+}
+
+export interface LiquidateBody {
+  liquidationId: number;
+  account: string;
+  mark: string;
+  /** this node's part of a random sharing of 0: the flat position stays random noise on each node */
+  zeroMask: string;
 }

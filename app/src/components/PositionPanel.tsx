@@ -56,8 +56,8 @@ export function PositionPanel() {
         </div>
       )}
       <p className="mt-3 text-[11px] text-[var(--color-mute)]">
-        Each node returns its share encrypted to a one-time key in this tab. No server ever adds them up, so no server knows this position or its
-        liquidation price. Entry includes funding paid or received.
+        Each node returns its share encrypted to a one-time key in this tab, and only this tab adds them up. Hackathon fallbacks that do see it:
+        the withdrawal check (sequencer, at withdrawal time) and the liquidation check (node a); Arcium MPC replaces both. Entry includes funding paid or received.
       </p>
     </section>
   );

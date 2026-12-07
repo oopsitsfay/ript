@@ -3,7 +3,7 @@
 /** Public market data: config, open batch, mark price, batch results, sequencer state. */
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { api, type BatchResult, type PublicBatch, type SeqConfig, type SeqState } from "@/lib/api";
+import { api, type BatchResult, type Liquidation, type PublicBatch, type SeqConfig, type SeqState } from "@/lib/api";
 
 export interface FundingEvent {
   fundingId: number;
@@ -31,6 +31,7 @@ interface Market {
   state: SeqState | null;
   funding: FundingEvent[];
   commits: CommitEvent[];
+  liquidations: Liquidation[];
   wsConnected: boolean;
   /** called with each new batch result */
   onResult: (fn: (r: BatchResult) => void) => () => void;
@@ -53,6 +54,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SeqState | null>(null);
   const [funding, setFunding] = useState<FundingEvent[]>([]);
   const [commits, setCommits] = useState<CommitEvent[]>([]);
+  const [liquidations, setLiquidations] = useState<Liquidation[]>([]);
   const [wsConnected, setWsConnected] = useState(false);
   const listeners = useRef(new Set<(r: BatchResult) => void>());
 
@@ -72,12 +74,13 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     const load = async () => {
       while (!stop) {
         try {
-          const [c, b, h, s] = await Promise.all([api.config(), api.batch(), api.batches(40), api.state()]);
+          const [c, b, h, s, l] = await Promise.all([api.config(), api.batch(), api.batches(40), api.state(), api.liquidations(30).catch(() => [])]);
           if (stop) return;
           setConfig(c);
           setBatch(b);
           setResults(h);
           setState(s);
+          setLiquidations(l);
           if (s.mark) setMark(BigInt(s.mark));
           setError(null);
           return;
@@ -136,6 +139,14 @@ export function MarketProvider({ children }: { children: ReactNode }) {
           case "funding":
             setFunding((f) => [e as unknown as FundingEvent, ...f].slice(0, 20));
             break;
+          case "liquidation": {
+            const { type: _t, ts: _ts, ...l } = e;
+            setLiquidations((prev) => (prev.some((p) => p.id === l.id) ? prev : [l as unknown as Liquidation, ...prev].slice(0, 30)));
+            break;
+          }
+          case "liquidation_recorded":
+            setLiquidations((prev) => prev.map((p) => (p.id === e.id ? { ...p, signature: e.signature as string } : p)));
+            break;
           case "commit":
             setCommits((c) => [e as unknown as CommitEvent, ...c].slice(0, 20));
             break;
@@ -155,6 +166,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     if (!config) return;
     const t = setInterval(() => {
       api.state().then(setState).catch(() => undefined);
+      api.liquidations(30).then(setLiquidations).catch(() => undefined);
       if (!wsConnected) {
         api.batch().then(setBatch).catch(() => undefined);
         api.batches(40).then((h) => h.forEach(addResult)).catch(() => undefined);
@@ -166,7 +178,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   const lastCleared = results.find((r) => r.status === "cleared") ?? null;
 
   return (
-    <Ctx.Provider value={{ config, error, batch, mark, results, lastCleared, state, funding, commits, wsConnected, onResult }}>
+    <Ctx.Provider value={{ config, error, batch, mark, results, lastCleared, state, funding, commits, liquidations, wsConnected, onResult }}>
       {children}
     </Ctx.Provider>
   );
