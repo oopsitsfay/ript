@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-07 (Phase 3)_
+_Last updated: 2026-12-07 (Phase 4)_
 
 ## Works
 
@@ -28,9 +28,16 @@ _Last updated: 2026-12-07 (Phase 3)_
   - Localnet also checked: a second round on top of open positions, funding (mark overridden to $151 vs a $150 oracle: longs paid), and a `kill -9` of the sequencer mid-run (the open batch expired, commits resumed with a contiguous range).
   - `docker compose up` runs the 3 nodes and the sequencer from one image; keys are mounted read-only, never baked in.
 
+- **Phase 4: the app (`app/`, Next.js 16 + wallet adapter + Tailwind 4, static export).** The full trade loop passes in a real browser (Playwright, `app/e2e/trade-loop.mjs`, 2 wallets) on localnet, against the Docker images, and on devnet with the live Pyth price:
+  - connect a wallet → sign one message to create the pseudonymous trading key → test-USDC faucet → public deposit (one wallet-signed transaction) → long / short with an instant signed receipt (verified in the browser against the on-chain settlement key) → batch clears → position, entry, PnL, equity and liquidation price rebuilt in the browser from 3 sealed node answers → withdraw to the wallet (and an over-withdrawal refused).
+  - Devnet run: A long and B short 8.06 SOL each against the demo market maker, at $62.17 / $61.80 (±0.3% spread around Pyth); B withdrew 50 USDC; A's 499 USDC withdrawal was refused for margin.
+  - Panels: trade, my position, signed receipts (with "what the sequencer received": ciphertext only), public batch feed with depth chart, live node view, private vs public badges and the list of hackathon simplifications.
+  - `scripts/mm-bot.ts` (`pnpm mm`): demo market maker quoting from 3 accounts every batch, so every batch meets the 3-order minimum and a single user's order fills.
+  - Sequencer `POST /faucet` (`FAUCET=1`): 1,000 mock USDC (and a little SOL if needed) per wallet per 10 min.
+  - `docker compose up` now also runs the market maker and serves the app on :3000.
+
 ## Not started
 
-- Phase 4: Next.js app
 - Phase 5: Helius Rings deposit (fallback: public deposit, labelled)
 - Phase 6: Arcium liquidation (fallback: single-node check behind a flag, labelled)
 - Phase 7: TEE node on Phala (optional)
@@ -41,6 +48,9 @@ _Last updated: 2026-12-07 (Phase 3)_
 - Withdrawal margin check reconstructs the withdrawing account's position in the sequencer (labelled fallback). Phase 6 moves it into Arcium.
 - No liquidations yet: the rule is implemented and tested in `packages/shares`; running it is Phase 6.
 
+- The public devnet RPC rate-limits (HTTP 429) when many clients share one IP. Set `RPC_URL` (services) and `NEXT_PUBLIC_RPC_URL` (app) to a private RPC such as Helius for the demo.
+- Orders are immediate-or-cancel per batch: unfilled size is cancelled at the batch's end (the receipt says how much filled).
+
 ## Next
 
-Phase 4: the Next.js app.
+Phase 5: Helius Rings private deposit (or the labelled public fallback, which is what runs now).

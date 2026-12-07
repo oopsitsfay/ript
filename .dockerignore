@@ -10,3 +10,6 @@ test-ledger
 *.log
 .env
 .env.*
+app/.next
+app/out
+app/node_modules

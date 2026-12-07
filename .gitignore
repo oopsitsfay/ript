@@ -14,3 +14,6 @@ test-ledger/
 .surfpool/
 **/*.rs.bk
 deployments/localnet.json
+app/out/
+app/next-env.d.ts
+*.tsbuildinfo

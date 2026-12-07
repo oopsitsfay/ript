@@ -11,88 +11,22 @@
  * Usage: SEQUENCER_URL=http://127.0.0.1:8080 RIPT_CLUSTER=localnet pnpm demo:bots
  */
 
-import { join } from "node:path";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { AnchorProvider } from "@anchor-lang/core";
-import { Keypair, LAMPORTS_PER_SOL, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
-import { getAccount, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
-import {
-  buildAccountRequests,
-  buildSignedOrder,
-  buildWithdrawRequest,
-  describePosition,
-  fromB64,
-  openAccountShares,
-  SCALE,
-  type Order,
-  type Sealed,
-} from "@ript/shares";
-import { configPda, depositIx, getProgram, getReadonlyProgram, KeypairWallet, traderPda, withdrawIxs } from "@ript/vault-client";
-import { adminKeypair, cluster, connection, DATA_DIR, explorer, getJson, HttpError, pk, postJson, readDeployment, settlementKeypair } from "@ript/runtime";
-
-const SEQ = process.env.SEQUENCER_URL ?? "http://127.0.0.1:8080";
-const conn = connection();
+import { LAMPORTS_PER_SOL, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { getAccount, getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
+import { buildSignedOrder, buildWithdrawRequest, describePosition, fromB64, SCALE, type Order } from "@ript/shares";
+import { configPda, getProgram, getReadonlyProgram, KeypairWallet, traderPda, withdrawIxs } from "@ript/vault-client";
+import { adminKeypair, cluster, explorer, getJson, HttpError, pk, postJson, readDeployment, settlementKeypair } from "@ript/runtime";
+import { conn, ensureFunded, loadBot, readPosition, SEQ, sleep, type Bot, type PublicBatch } from "./bots.js";
 
 function check(cond: boolean, what: string): void {
   if (!cond) throw new Error(`check failed: ${what}`);
   console.log(`  ✓ ${what}`);
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function botKey(name: string): Keypair {
-  const dir = join(DATA_DIR, "bots", cluster());
-  const path = join(dir, `${name}.json`);
-  if (existsSync(path)) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, "utf8")) as number[]));
-  mkdirSync(dir, { recursive: true });
-  const kp = Keypair.generate();
-  writeFileSync(path, JSON.stringify(Array.from(kp.secretKey)), { mode: 0o600 });
-  return kp;
-}
-
-interface Bot {
-  name: string;
-  kp: Keypair;
-  account: string;
-}
-
-async function ensureFunded(bot: Bot, mint: ReturnType<typeof pk>, usdc: bigint): Promise<void> {
-  const admin = adminKeypair();
-  if ((await conn.getBalance(bot.kp.publicKey)) < 0.01 * LAMPORTS_PER_SOL) {
-    await sendAndConfirmTransaction(
-      conn,
-      new Transaction().add(SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: bot.kp.publicKey, lamports: 0.03 * LAMPORTS_PER_SOL })),
-      [admin],
-    );
-  }
-  const program = getProgram(new AnchorProvider(conn, new KeypairWallet(bot.kp), { commitment: "confirmed" }));
-  const acct = await program.account.traderAccount.fetchNullable(traderPda(bot.kp.publicKey));
-  if (acct && BigInt(acct.collateral.toString()) >= usdc / 2n) return;
-  const ata = await getOrCreateAssociatedTokenAccount(conn, admin, mint, bot.kp.publicKey);
-  await mintTo(conn, admin, mint, ata.address, admin, usdc);
-  const sig = await program.provider.sendAndConfirm!(
-    new Transaction().add(await depositIx(program, { owner: bot.kp.publicKey, mint, ownerToken: ata.address, amount: usdc })),
-  );
-  console.log(`  ${bot.name}: deposited ${usdc / 1_000_000n} USDC  ${explorer("tx", sig)}`);
-}
-
 function fmt(pos: bigint, cost: bigint, mark: bigint): string {
   const v = describePosition(pos, cost, mark, 0n);
   return v.side === "flat" ? "flat" : `${v.side} ${v.sizeSol} SOL @ $${v.entryUsd?.toFixed(4)}`;
-}
-
-async function readPosition(bot: Bot): Promise<{ pos: bigint; cost: bigint; lastBatch: number[] }> {
-  const { replySecret, requests } = buildAccountRequests(bot.kp.secretKey, bot.account);
-  const answers = await Promise.all(requests.map((r) => postJson<Sealed>(`${SEQ}/shares/${r.request.node}`, r)));
-  return openAccountShares(replySecret, bot.account, answers);
-}
-
-interface PublicBatch {
-  batchId: number;
-  p0: string;
-  ticks: string[];
-  closesAt: number;
-  orderCount: number;
 }
 
 interface BatchResult {
@@ -130,10 +64,7 @@ async function main(): Promise<void> {
     console.log("  topped up the settlement authority for commit fees");
   }
 
-  const bots: Bot[] = ["A", "B", "C"].map((name) => {
-    const kp = botKey(name);
-    return { name, kp, account: kp.publicKey.toBase58() };
-  });
+  const bots: Bot[] = ["A", "B", "C"].map(loadBot);
   console.log("\n1. fund and deposit");
   for (const b of bots) {
     await ensureFunded(b, mint, 1000n * USDC);

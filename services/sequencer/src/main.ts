@@ -9,6 +9,7 @@
  *   GET  /batches?limit=      recent public batch results
  *   GET  /state               engine + oracle status
  *   GET  /config              chain config the client needs (node box keys, program, mint)
+ *   POST /faucet              (FAUCET=1) devnet test USDC + a little SOL for a wallet
  *   POST /admin/price         (ADMIN_TOKEN) override the mark price, for demos
  *   WS   /ws                  live public events
  */
@@ -19,12 +20,13 @@ import websocket from "@fastify/websocket";
 import type { WebSocket } from "ws";
 import { join } from "node:path";
 import { toB64, usdToMicro, type SignedAccountRequest, type SignedOrder, type SignedWithdrawRequest } from "@ript/shares";
-import { cluster, connection, DATA_DIR, NODE_IDS, readDeployment, settlementKeypair, type NodeId } from "@ript/runtime";
+import { adminKeypair, cluster, connection, DATA_DIR, NODE_IDS, readDeployment, settlementKeypair, type NodeId } from "@ript/runtime";
 import { PROGRAM_ID } from "@ript/vault-client";
 import { Chain } from "./chain.js";
 import { Engine, EngineError } from "./engine.js";
 import { NodeClient } from "./nodes.js";
 import { Oracle } from "./oracle.js";
+import { Faucet } from "./faucet.js";
 
 const env = (k: string, d: string): string => process.env[k] ?? d;
 const num = (k: string, d: number): number => Number(env(k, String(d)));
@@ -104,8 +106,17 @@ async function main(): Promise<void> {
     mint: chainCfg.mint.toBase58(),
     settlementAuthority: chainCfg.settlementAuthority.toBase58(),
     nodes: NODE_IDS.map((id, j) => ({ id, signKey: chainCfg.nodeSignKeys[j]!.toBase58(), boxKey: toB64(chainCfg.nodeBoxKeys[j]!) })),
+    mintDecimals: deployment.mintDecimals,
+    minOrders: num("MIN_ORDERS", 3),
+    faucet: process.env.FAUCET === "1",
     batchMs,
   }));
+
+  const faucet = process.env.FAUCET === "1" ? new Faucet(conn, adminKeypair(), chainCfg.mint, deployment.mintDecimals) : null;
+  app.post<{ Body: { wallet?: string } }>("/faucet", async (req, reply) => {
+    if (!faucet) return fail(reply, 404, "faucet is off");
+    return faucet.drip(String(req.body?.wallet ?? ""));
+  });
 
   app.get("/batch", async () => engine.publicBatch());
   app.post("/order", async (req) => engine.submit(req.body as SignedOrder));

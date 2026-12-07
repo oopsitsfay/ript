@@ -1,5 +1,6 @@
-# 3 share nodes + the sequencer. Needs keys/ (from `pnpm chain:setup`) and a deployed program.
-#   RIPT_CLUSTER=devnet docker compose up --build
+# 3 share nodes + the sequencer + demo market maker + the app.
+# Needs keys/ (from `pnpm chain:setup`) and a deployed program.
+#   RIPT_CLUSTER=devnet docker compose up --build      → app on http://localhost:3000
 # Each node gets its own data volume; in a real deployment each runs on a different operator.
 x-service: &service
   build: .
@@ -38,10 +39,27 @@ services:
       FIXED_PRICE_USD: ${FIXED_PRICE_USD:-150}
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       BATCH_MS: ${BATCH_MS:-1000}
+      FAUCET: ${FAUCET:-1}
     volumes: ["./keys:/app/keys:ro", "./deployments:/app/deployments:ro", "sequencer:/data"]
+  mm:
+    <<: *service
+    depends_on: [sequencer]
+    environment: { <<: *env, SERVICE: mm, SEQUENCER_URL: "http://sequencer:8080" }
+    volumes: ["./keys:/app/keys:ro", "./deployments:/app/deployments:ro", "mm:/data"]
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+      args:
+        NEXT_PUBLIC_SEQUENCER_URL: ${PUBLIC_SEQUENCER_URL:-http://localhost:8080}
+        NEXT_PUBLIC_RPC_URL: ${PUBLIC_RPC_URL:-}
+    image: ript-app
+    restart: unless-stopped
+    ports: ["3000:80"]
 
 volumes:
   node-a:
   node-b:
   node-c:
   sequencer:
+  mm:

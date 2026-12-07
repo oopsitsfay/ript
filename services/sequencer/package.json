@@ -15,6 +15,7 @@
     "@ript/runtime": "workspace:*",
     "@ript/shares": "workspace:*",
     "@ript/vault-client": "workspace:*",
+    "@solana/spl-token": "^0.4.15",
     "@solana/web3.js": "^1.99.0",
     "fastify": "^5.12.8",
     "tweetnacl": "^1.0.3"

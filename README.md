@@ -27,8 +27,8 @@ packages/vault-client/ typed TS client for the program + integration tests      
 services/node/        one codebase, run 3x with NODE_ID=a|b|c                            ✅ done, tested
 services/sequencer/   receipts, batch clock, clearing, on-chain commits                  ✅ done, tested
 arcium/liquidation/   Arcis circuit for the liquidation check                            ⏳
-app/                  Next.js trading UI                                                 ⏳
-scripts/              chain setup, wallet funding, smoke test, demo bots ✅
+app/                  Next.js trading UI                                                 ✅ done, tested
+scripts/              chain setup, wallet funding, smoke test, demo bots, market maker ✅
 ```
 
 See [STATUS.md](STATUS.md) for what works and what's next, and [DECISIONS.md](DECISIONS.md) for design choices.
@@ -72,16 +72,19 @@ Set `RIPT_CLUSTER=localnet` to run the same commands against a local `solana-tes
 ## Run the off-chain services
 
 ```bash
-# 3 share nodes + the sequencer (reads deployments/<cluster>.json and keys/)
-RIPT_CLUSTER=devnet docker compose up --build        # sequencer on :8080
+# 3 share nodes + sequencer + demo market maker + the app (reads deployments/<cluster>.json and keys/)
+RIPT_CLUSTER=devnet docker compose up --build        # app on :3000, sequencer on :8080
 
 # or without Docker, one terminal each
 NODE_ID=a pnpm --filter @ript/node start
 NODE_ID=b pnpm --filter @ript/node start
 NODE_ID=c pnpm --filter @ript/node start
-pnpm --filter @ript/sequencer start
+FAUCET=1 pnpm --filter @ript/sequencer start
+pnpm mm                                             # demo market maker (liquidity every batch)
+pnpm --filter @ript/app dev                         # app on :3000 (NEXT_PUBLIC_SEQUENCER_URL, NEXT_PUBLIC_RPC_URL)
 
 # 2 traders cross, positions are equal and opposite, node views are noise, withdrawals are margin-checked
+# (run it without the market maker: it checks exact fills)
 pnpm demo:bots
 ```
 

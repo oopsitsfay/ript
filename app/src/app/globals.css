@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0d10;
+  --color-panel: #12151a;
+  --color-line: #232831;
+  --color-mute: #8a93a3;
+  --color-text: #e6e9ee;
+  --color-long: #2fd08a;
+  --color-short: #ff5d6c;
+  --color-accent: #8b7bff;
+  --color-warn: #f2b84b;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.panel {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+}
+
+.label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn {
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--color-line);
+  transition: opacity 0.15s, background 0.15s;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.input {
+  width: 100%;
+  background: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  outline: none;
+}
+.input:focus {
+  border-color: var(--color-accent);
+}
+
+@keyframes flash {
+  from {
+    background: rgba(139, 123, 255, 0.25);
+  }
+  to {
+    background: transparent;
+  }
+}
+.flash {
+  animation: flash 0.9s ease-out;
+}
+
+.wallet-adapter-button-trigger {
+  background: var(--color-accent) !important;
+  height: 38px !important;
+  font-size: 14px !important;
+  border-radius: 8px !important;
+}

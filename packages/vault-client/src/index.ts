@@ -8,6 +8,8 @@ import { AnchorProvider, Program, type Wallet } from "@anchor-lang/core";
 // bn.js directly: @anchor-lang/core re-exports BN, but Node's ESM loader cannot see that
 // re-export in its CommonJS build, so `import { BN } from "@anchor-lang/core"` fails in Node.
 import BN from "bn.js";
+// explicit, so the client also works in browsers (no global Buffer there)
+import { Buffer } from "buffer";
 import {
   Ed25519Program,
   Keypair,

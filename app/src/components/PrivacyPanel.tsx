@@ -1,0 +1,56 @@
+"use client";
+
+const PRIVATE = [
+  ["Side, size, limit", "split into 3 random shares in your browser"],
+  ["Position, entry, PnL", "only as shares; added up only in your browser"],
+  ["Liquidation price", "never computed by any server"],
+];
+
+const PUBLIC = [
+  ["Clearing price, volume", "one price per batch"],
+  ["Total depth per tick", "only once a batch has 3+ orders"],
+  ["Collateral per trading key", "deposits and withdrawals are on chain"],
+  ["That a trading key sent an order", "not what the order was"],
+];
+
+const SIMPLIFICATIONS = [
+  "Deposits are public until Helius Rings (Phase 5): wallet → trading key is visible on chain.",
+  "Withdrawal margin check: the sequencer rebuilds that one account's position (Arcium replaces this, Phase 6).",
+  "Liquidations not running yet (Phase 6).",
+  "One operator runs all 3 nodes; privacy needs at least 1 of 3 honest. Nodes are not checked for correct maths.",
+  "Order shares are not proven well-formed (roadmap: ZK range proofs).",
+  "Demo market maker provides liquidity each batch.",
+];
+
+export function PrivacyPanel() {
+  return (
+    <section className="panel p-4 text-xs">
+      <div className="label mb-2">Private</div>
+      <ul className="mb-4 space-y-1.5">
+        {PRIVATE.map(([a, b]) => (
+          <li key={a}>
+            <span className="mr-1 text-[var(--color-long)]">●</span>
+            <b>{a}</b> <span className="text-[var(--color-mute)]">· {b}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="label mb-2">Public</div>
+      <ul className="mb-4 space-y-1.5">
+        {PUBLIC.map(([a, b]) => (
+          <li key={a}>
+            <span className="mr-1 text-[var(--color-mute)]">○</span>
+            <b>{a}</b> <span className="text-[var(--color-mute)]">· {b}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="label mb-2">Liquidations</div>
+      <p className="mb-4 text-[var(--color-mute)]">Account ids only, never prices. The liquidation check arrives in Phase 6 (Arcium).</p>
+      <div className="label mb-2 text-[var(--color-warn)]">Hackathon simplifications</div>
+      <ul className="list-disc space-y-1 pl-4 text-[var(--color-mute)]">
+        {SIMPLIFICATIONS.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
