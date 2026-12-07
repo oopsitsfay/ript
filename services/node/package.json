@@ -1,0 +1,24 @@
+{
+  "name": "@ript/node",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ript share node: holds one additive share of every order and position",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@ript/runtime": "workspace:*",
+    "@ript/shares": "workspace:*",
+    "@ript/vault-client": "workspace:*",
+    "@solana/web3.js": "^1.99.0",
+    "fastify": "^5.12.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.0"
+  }
+}

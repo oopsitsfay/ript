@@ -6,7 +6,7 @@
 
 import { LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
-import { adminKeypair, cluster, connection, explorer, pk, readDeployment } from "./env.js";
+import { adminKeypair, cluster, connection, explorer, pk, readDeployment } from "@ript/runtime";
 
 async function main(): Promise<void> {
   const [walletArg, usdcArg = "1000", solArg = "0"] = process.argv.slice(2);

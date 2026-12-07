@@ -27,7 +27,7 @@ import {
   withdrawIxs,
   withdrawMessage,
 } from "@ript/vault-client";
-import { adminKeypair, cluster, connection, explorer, pk, readDeployment, settlementKeypair } from "./env.js";
+import { adminKeypair, cluster, connection, explorer, pk, readDeployment, settlementKeypair } from "@ript/runtime";
 
 function check(cond: boolean, what: string): void {
   if (!cond) throw new Error(`check failed: ${what}`);

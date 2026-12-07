@@ -1,0 +1,47 @@
+# 3 share nodes + the sequencer. Needs keys/ (from `pnpm chain:setup`) and a deployed program.
+#   RIPT_CLUSTER=devnet docker compose up --build
+# Each node gets its own data volume; in a real deployment each runs on a different operator.
+x-service: &service
+  build: .
+  image: ript-services
+  restart: unless-stopped
+  volumes:
+    - ./keys:/app/keys:ro
+  environment: &env
+    RIPT_CLUSTER: ${RIPT_CLUSTER:-devnet}
+    RPC_URL: ${RPC_URL:-}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  node-a:
+    <<: *service
+    environment: { <<: *env, SERVICE: node, NODE_ID: a, PORT: "7001" }
+    volumes: ["./keys:/app/keys:ro", "./deployments:/app/deployments:ro", "node-a:/data"]
+  node-b:
+    <<: *service
+    environment: { <<: *env, SERVICE: node, NODE_ID: b, PORT: "7002" }
+    volumes: ["./keys:/app/keys:ro", "./deployments:/app/deployments:ro", "node-b:/data"]
+  node-c:
+    <<: *service
+    environment: { <<: *env, SERVICE: node, NODE_ID: c, PORT: "7003" }
+    volumes: ["./keys:/app/keys:ro", "./deployments:/app/deployments:ro", "node-c:/data"]
+  sequencer:
+    <<: *service
+    depends_on: [node-a, node-b, node-c]
+    ports: ["8080:8080"]
+    environment:
+      <<: *env
+      SERVICE: sequencer
+      PORT: "8080"
+      NODE_URLS: http://node-a:7001,http://node-b:7002,http://node-c:7003
+      ORACLE_SOURCE: ${ORACLE_SOURCE:-pyth}
+      FIXED_PRICE_USD: ${FIXED_PRICE_USD:-150}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      BATCH_MS: ${BATCH_MS:-1000}
+    volumes: ["./keys:/app/keys:ro", "./deployments:/app/deployments:ro", "sequencer:/data"]
+
+volumes:
+  node-a:
+  node-b:
+  node-c:
+  sequencer:

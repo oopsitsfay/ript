@@ -19,9 +19,11 @@ import { fileURLToPath } from "node:url";
 import nacl from "tweetnacl";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 
-export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const KEYS_DIR = join(ROOT, "keys");
+/** Repo root. RIPT_ROOT overrides it (e.g. in Docker); otherwise packages/runtime/{src,dist}/ → ../../.. */
+export const ROOT = process.env.RIPT_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+export const KEYS_DIR = process.env.KEYS_DIR ?? join(ROOT, "keys");
 export const DEPLOYMENTS_DIR = join(ROOT, "deployments");
+export const DATA_DIR = process.env.DATA_DIR ?? join(ROOT, "data");
 
 export type Cluster = "localnet" | "devnet";
 

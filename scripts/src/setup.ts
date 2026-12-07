@@ -29,7 +29,7 @@ import {
   settlementKeypair,
   writeDeployment,
   type Deployment,
-} from "./env.js";
+} from "@ript/runtime";
 
 const MINT_DECIMALS = 6;
 

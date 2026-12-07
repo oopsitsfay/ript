@@ -1,0 +1,28 @@
+{
+  "name": "@ript/sequencer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ript sequencer: receipts, batch clock, clearing on public aggregates, on-chain commits",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/websocket": "^11.3.8",
+    "@ript/runtime": "workspace:*",
+    "@ript/shares": "workspace:*",
+    "@ript/vault-client": "workspace:*",
+    "@solana/web3.js": "^1.99.0",
+    "fastify": "^5.12.8",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.0"
+  }
+}

@@ -5,3 +5,5 @@ export * from "./order.js";
 export * from "./clearing.js";
 export * from "./position.js";
 export * from "./crypto.js";
+export * from "./protocol.js";
+export * from "./trader.js";

@@ -17,6 +17,7 @@ import {
   LOTS_PER_SOL,
   MAINTENANCE_DEN,
   MAINTENANCE_NUM,
+  MAX_LEVERAGE,
   RAW_PER_MICRO_USD,
   SCALE,
   abs,
@@ -104,6 +105,18 @@ export function isLiquidatable(pos: bigint, cost: bigint, markMicro: bigint, col
   const eq = equityRaw(pos, cost, markMicro, collateralMicro);
   const maint = abs(pos) * markMicro * COST_SCALE * MAINTENANCE_NUM;
   return eq * MAINTENANCE_DEN < maint;
+}
+
+/**
+ * Withdrawal rule: after taking `amountMicro` out, equity must stay at or above the
+ * initial margin for the open position (|pos| × mark / MAX_LEVERAGE), and never below zero.
+ */
+export function canWithdraw(pos: bigint, cost: bigint, markMicro: bigint, collateralMicro: bigint, amountMicro: bigint): boolean {
+  if (amountMicro <= 0n) return false;
+  const after = equityRaw(pos, cost, markMicro, collateralMicro - amountMicro);
+  if (after < 0n) return false;
+  const initialMargin = abs(pos) * markMicro * COST_SCALE; // × 1/MAX_LEVERAGE below
+  return after * MAX_LEVERAGE >= initialMargin;
 }
 
 /** Same check taking the 3 nodes' shares: reconstruct, then compare. Used by the Arcium fallback. */

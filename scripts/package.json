@@ -7,10 +7,12 @@
     "setup": "tsx src/setup.ts",
     "fund": "tsx src/fund.ts",
     "smoke": "tsx src/smoke.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "demo:bots": "tsx src/demo-bots.ts"
   },
   "dependencies": {
     "@anchor-lang/core": "1.2.2",
+    "@ript/runtime": "workspace:*",
     "@ript/shares": "workspace:*",
     "@ript/vault-client": "workspace:*",
     "@solana/spl-token": "^0.4.15",

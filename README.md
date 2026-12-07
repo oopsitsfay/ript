@@ -24,11 +24,11 @@ Matching is a frequent batch auction on a 41-tick grid (±2% around the oracle).
 packages/shares/      field maths, sharing, order encoding, clearing, positions, crypto  ✅ done, tested
 programs/ript_vault/  Anchor program (vault, deposits, withdrawals, batch commits)       ✅ done, tested
 packages/vault-client/ typed TS client for the program + integration tests                ✅ done, tested
-services/node/        one codebase, run 3x with NODE_ID=a|b|c                            ⏳
-services/sequencer/   receipts, batch clock, clearing, on-chain commits                  ⏳
+services/node/        one codebase, run 3x with NODE_ID=a|b|c                            ✅ done, tested
+services/sequencer/   receipts, batch clock, clearing, on-chain commits                  ✅ done, tested
 arcium/liquidation/   Arcis circuit for the liquidation check                            ⏳
 app/                  Next.js trading UI                                                 ⏳
-scripts/              chain setup, wallet funding, smoke test ✅ · demo bots, price mover ⏳
+scripts/              chain setup, wallet funding, smoke test, demo bots ✅
 ```
 
 See [STATUS.md](STATUS.md) for what works and what's next, and [DECISIONS.md](DECISIONS.md) for design choices.
@@ -69,6 +69,24 @@ pnpm chain:fund <wallet> 1000 0.05
 
 Set `RIPT_CLUSTER=localnet` to run the same commands against a local `solana-test-validator`.
 
+## Run the off-chain services
+
+```bash
+# 3 share nodes + the sequencer (reads deployments/<cluster>.json and keys/)
+RIPT_CLUSTER=devnet docker compose up --build        # sequencer on :8080
+
+# or without Docker, one terminal each
+NODE_ID=a pnpm --filter @ript/node start
+NODE_ID=b pnpm --filter @ript/node start
+NODE_ID=c pnpm --filter @ript/node start
+pnpm --filter @ript/sequencer start
+
+# 2 traders cross, positions are equal and opposite, node views are noise, withdrawals are margin-checked
+pnpm demo:bots
+```
+
+Sequencer settings (env): `ORACLE_SOURCE=pyth|fixed` (default: pyth on devnet, fixed on localnet), `FIXED_PRICE_USD`, `BATCH_MS` (1000), `MIN_ORDERS` (3), `FUNDING_EVERY` (10), `COMMIT_EVERY` (10), `NODE_URLS`, `ADMIN_TOKEN` (enables `POST /admin/price`), `RPC_URL` (use your own devnet RPC; the public one rate-limits).
+
 ## Known limitations
 
 These are hackathon simplifications. Ript never claims something is private when it isn't.
@@ -76,6 +94,6 @@ These are hackathon simplifications. Ript never claims something is private when
 - **Order vectors are not proven well-formed.** A malicious client could send bad shares. Roadmap: ZK range proofs. Mitigation now: the client clamps size to public collateral × 10x, over-leveraged accounts are liquidated at the next check, and a batch whose aggregate depth comes out negative is rejected.
 - **Aggregate depth per tick is public after each batch.** In a thin batch one order could be guessed, so depth is only revealed when a batch has at least 3 orders. Otherwise the batch rolls over.
 - **Nodes are trusted for correctness, not for privacy.** Privacy holds if at least one of the 3 nodes is honest. Correctness does not: any one node can corrupt sums or fills. Roadmap: authenticated (MAC'd) shares, or moving clearing into Arcium.
-- **The sequencer holds the withdrawal settlement key** and signs only after all 3 nodes sign matching equity shares.
+- **The sequencer holds the withdrawal settlement key.** Until Arcium runs the margin check (Phase 6), the sequencer checks a withdrawal by rebuilding that one account's position from 3 node-signed shares, so it sees that account's position at withdrawal time. Trading itself never reveals a position to any server.
 - **Collateral per pseudonymous account is visible to nodes.**
 - **One operator runs all 3 nodes in the demo.** Production runs them on different operators and TEE vendors.

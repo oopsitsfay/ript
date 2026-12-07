@@ -10,7 +10,8 @@
     "chain:deploy": "anchor program deploy --program-keypair keys/ript_vault-keypair.json --provider.cluster ${RIPT_CLUSTER:-devnet}",
     "chain:setup": "pnpm --filter @ript/scripts run setup",
     "chain:fund": "pnpm --filter @ript/scripts run fund",
-    "chain:smoke": "pnpm --filter @ript/scripts run smoke"
+    "chain:smoke": "pnpm --filter @ript/scripts run smoke",
+    "demo:bots": "pnpm --filter @ript/scripts run demo:bots"
   },
   "packageManager": "pnpm@10.28.0",
   "engines": {
