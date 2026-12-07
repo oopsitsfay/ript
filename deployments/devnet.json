@@ -1,0 +1,28 @@
+{
+  "cluster": "devnet",
+  "programId": "AoE2yVweGZVrtsruwwYERS1hQscBsRCD7ZbMGAA121m4",
+  "mint": "AriEfJDLZU8iVC6tzBU62tzy4yRheL86xDQVPcYddkEt",
+  "mintDecimals": 6,
+  "config": "FSQeMR3YTrTVSfn7KAqRSJyZdBFrFsYRYbAKHsp9eHsB",
+  "vault": "2qAff2ae6rTP3C3nBRZDRctrHChEyyuUYwLKonE3NFkj",
+  "admin": "5aWbResbKGbmxYSbyyqLhgd2461z4WkHYGdiYPJ4QuQ1",
+  "settlementAuthority": "7asmbkwkGARXaaLv51EasgFn5iQZd6G8o3Qr82YDRzCU",
+  "nodes": [
+    {
+      "id": "a",
+      "signPubkey": "FJYBuPkKd3w6yvunXY4cnBmU37LwBdk6S4E4ma3fgTWN",
+      "boxPubkey": "tVhzvsTga3ju2w+ZK0S6R9iXbuzMdBtTVL1DrJIxGk0="
+    },
+    {
+      "id": "b",
+      "signPubkey": "9Qj2mbU61TZPWybZ6GUMYacFWgMzpPgWa8vV8EMDn9Rt",
+      "boxPubkey": "QBUOJmkNM6QvPzVpzkyQS2wAHXyRLx9BEUxFnOv5RVM="
+    },
+    {
+      "id": "c",
+      "signPubkey": "FfY4tyEuW3HFvZksirCwoUc88P1eeurH11LNfgxoqvks",
+      "boxPubkey": "gqJe00X4KEtagk4lEEUEKhEs2GQLv4sripxl/ILWXHM="
+    }
+  ],
+  "updatedAt": "2026-12-07T10:45:09.617Z"
+}

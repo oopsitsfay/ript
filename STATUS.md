@@ -14,15 +14,12 @@ _Last updated: 2026-12-07 (Phase 2)_
   - X25519 sealed boxes per node, ed25519 signatures over canonical JSON
   - an end-to-end test across 3 nodes: browser → encrypted shares → nodes → sequencer → positions net to zero
 
-- **Phase 2: `programs/ript_vault` and setup scripts.** Works on a local validator, not yet on devnet:
+- **Phase 2: `programs/ript_vault` and setup scripts, live on devnet.**
+  - program `AoE2yVweGZVrtsruwwYERS1hQscBsRCD7ZbMGAA121m4`; the on-chain bytes match the local build (sha256 `6043cd1e…`); IDL published on chain
+  - mock USDC mint `AriEfJDLZU8iVC6tzBU62tzy4yRheL86xDQVPcYddkEt`; config and vault initialised; all addresses in `deployments/devnet.json`
+  - `pnpm chain:smoke` passes on devnet: [deposit](https://explorer.solana.com/tx/5u9UpYEroXBokveNn8B3JxEzKGHBnnJtVKwwKGJFEaKsfGV8F3dGCP4XGBgXbFH8pW1fzw5oeNKdhSFeJG42urye?cluster=devnet), [withdraw](https://explorer.solana.com/tx/eiB6vM3yBJ6YdiakWieproPoYov7gzLQvHKdox6fVidSarbVbe1ruRNk4n6xGunpZCnTWG4KNSsVV3MV4FPLBDB?cluster=devnet), [commit_batch 0..9](https://explorer.solana.com/tx/3SAifrJMpwjzu9YjqF1EKTbW9mGCYkEMn6NYzWwYvVNyNor5DpC7EDoVa9yTgk41DiFyBva5Z3chwCchzmXRbRCN?cluster=devnet)
   - Anchor 1.2.2 program: `initialize`, `deposit`, `withdraw`, `commit_batch`, `record_liquidation`
-  - withdrawals verify the settlement authority's Ed25519 signature on chain; nonces make each signature single-use
   - `packages/vault-client`: typed client and 23 integration tests on `solana-test-validator`, every rejection path checked for its exact error
-  - `pnpm chain:deploy | chain:setup | chain:smoke | chain:fund` run end to end on localnet, including a real `anchor program deploy`
-
-## Blocked
-
-- **Devnet deploy needs ~2 SOL** on the deployer, `keys/deployer.json` (`5aWbResbKGbmxYSbyyqLhgd2461z4WkHYGdiYPJ4QuQ1`). The devnet faucet rate-limits the cloud container this was built in. Once funded: `pnpm chain:deploy && pnpm chain:setup && pnpm chain:smoke`.
 
 ## Not started
 
@@ -35,4 +32,4 @@ _Last updated: 2026-12-07 (Phase 2)_
 
 ## Next
 
-Phase 3 (sequencer and 3 nodes). It needs `packages/shares` and `packages/vault-client`, and can run against localnet until devnet is funded.
+Phase 3: sequencer and 3 nodes, then the demo bots.
