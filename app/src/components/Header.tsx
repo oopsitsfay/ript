@@ -124,9 +124,9 @@ export function Header() {
         <SiteMenu
           links={[
             { href: "/", label: "Home" },
-            { href: "/#how", label: "How it works" },
-            { href: "/#privacy", label: "Privacy" },
-            { href: "/#roadmap", label: "Roadmap" },
+            { href: "/#design", label: "Design" },
+            { href: "/#flow", label: "How a trade works" },
+            { href: "/#stack", label: "Stack" },
           ]}
         />
       </div>

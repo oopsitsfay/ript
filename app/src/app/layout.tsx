@@ -10,11 +10,11 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono", dis
 
 export const metadata: Metadata = {
   title: "Ript: private perps on Solana",
-  description: "SOL-PERP where no server sees your side, size, PnL or liquidation price. You can't hunt what you can't see.",
+  description: "Private perps on Solana with every layer covered: Helius Rings for deposits, split-order TEE nodes for trades, Arcium MPC for liquidations.",
   icons: { icon: "/icon.svg" },
   openGraph: {
     title: "Ript: private perps on Solana",
-    description: "You can't hunt what you can't see. Orders split into 3 random shares, one fair price per second.",
+    description: "Helius Rings for the money, split-order TEE nodes for the trades, Arcium MPC for liquidations.",
     type: "website",
   },
 };
