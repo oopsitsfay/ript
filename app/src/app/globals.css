@@ -758,3 +758,7 @@ html[data-theme="dark"] .band-market {
     radial-gradient(60% 45% at 50% 40%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
     linear-gradient(to bottom, #f8f9fc, #eef0f6);
 }
+
+/* swipeable rows: native touch scrolling, no visible scrollbar */
+.carousel-track { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.carousel-track::-webkit-scrollbar { display: none; }

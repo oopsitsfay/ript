@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Ambient } from "@/components/Ambient";
 import { PrivacyPreview } from "@/components/landing/PrivacyPreview";
+import { Carousel } from "@/components/landing/Carousel";
 import { LiveStats, NoiseWall } from "@/components/landing/Live";
 import { SiteMenu } from "@/components/SiteMenu";
 
@@ -46,7 +47,7 @@ const LAYERS: { n: string; layer: string; tool: string; hides: string; how: stri
     hides: "The link between your wallet and your trading account.",
     how: "You deposit into a ring and withdraw to a fresh trading key. On chain, nobody can tell which wallet funds which account.",
     status: "next",
-    now: "Deposits are public in this build. Helius's anonymous rings, which hide sender and recipient, are still in audit.",
+    now: "Vault deposits and withdrawals are live on devnet. Ring routing plugs in at the deposit step.",
   },
   {
     n: "2",
@@ -64,7 +65,7 @@ const LAYERS: { n: string; layer: string; tool: string; hides: string; how: stri
     hides: "Your liquidation price.",
     how: "The margin check runs as a multi-party computation over the same shares. It returns one bit per account: liquidate or not. The position is taken over at the mark without anyone seeing its size.",
     status: "next",
-    now: "Liquidations work on devnet today, with the check run on one node as a stand-in until the Arcium circuit is deployed.",
+    now: "Liquidations run on devnet now and answer with one bit per account. The Arcium circuit takes over the check.",
   },
 ];
 
@@ -257,9 +258,9 @@ export default function Landing() {
 
       {/* design */}
       <Section id="design" eyebrow="The design" title="Three layers, three tools." intro="Each layer uses the privacy tool that fits it, and the three work on the same data: your position never exists in one place.">
-        <div className="space-y-4">
+        <Carousel label="The three layers">
           {LAYERS.map((l) => (
-            <div key={l.n} className="panel grid gap-6 p-6 md:grid-cols-[220px_1fr] md:p-8">
+            <div key={l.n} className="panel grid h-full gap-6 p-6 md:grid-cols-[220px_1fr] md:p-8">
               <div>
                 <div className="num text-sm text-[var(--color-dim)]">Layer {l.n}</div>
                 <div className="mt-1 text-sm text-[var(--color-mute)]">{l.layer}</div>
@@ -275,7 +276,7 @@ export default function Landing() {
               </div>
             </div>
           ))}
-        </div>
+        </Carousel>
       </Section>
 
       {/* flow */}
