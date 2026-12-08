@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/_next/static/chunks/2_zxzx8j2my7s.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent!important}body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.asset{display:inline-flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.word{font-family:'Space Grotesk';font-weight:700;letter-spacing:-0.035em;line-height:1}
+.mono{font-family:'JetBrains Mono',monospace}
+.dark{background:#07080b;color:#f4f5f8}
+.light{background:#fbfbfd;color:#0a0a0c}
+.glow{background:
+ radial-gradient(60% 70% at 50% 0%, #1d2130 0%, rgba(29,33,48,0) 70%),
+ radial-gradient(45% 60% at 0% 0%, rgba(170,182,220,.16) 0%, rgba(170,182,220,0) 70%),
+ radial-gradient(45% 60% at 100% 100%, rgba(200,190,230,.13) 0%, rgba(200,190,230,0) 70%),
+ #07080b;color:#f4f5f8}
+.glowlight{background:
+ radial-gradient(45% 55% at 8% 18%, #ccd6ff 0%, rgba(204,214,255,0) 70%),
+ radial-gradient(45% 55% at 92% 18%, #ccd6ff 0%, rgba(204,214,255,0) 70%),
+ radial-gradient(50% 55% at 14% 100%, #ecdcff 0%, rgba(236,220,255,0) 70%),
+ radial-gradient(50% 55% at 86% 100%, #ecdcff 0%, rgba(236,220,255,0) 70%),
+ linear-gradient(#f8f9fc,#eef0f6);color:#0a0a0c}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px);background-size:22px 22px;mask-image:radial-gradient(70% 80% at 60% 40%,#000,transparent)}
+.card{background:rgba(16,18,25,.86);border:1px solid rgba(255,255,255,.1);border-radius:20px;box-shadow:0 30px 80px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}
+.label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#a3a8b5;font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;font-size:13px;color:#d6d9e0}
+.dot{width:7px;height:7px;border-radius:50%;background:#2fd19a;box-shadow:0 0 10px #2fd19a}
+</style></head><body>
+<div id="root"></div>
+<script>
+const mark = (s, c) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M6 26 13 6h3.6L9.6 26z" fill="${c[0]}"/><path d="M12.6 26 19.6 6h3.6l-7 20z" fill="${c[1]}"/><path d="M19.2 26l3.4-9.6h3.6L22.8 26z" fill="${c[2]}" opacity=".8"/></svg>`;
+const D = ['#f4f5f8','#8a90a0','#6c7180'], L = ['#0a0a0c','#6d7282','#8b909d'];
+const lockup = (s, c, color) => `<span style="display:inline-flex;align-items:center;gap:${s*0.32}px">${mark(s,c)}<span class="word" style="font-size:${s*1.05}px;color:${color};margin-top:-${s*0.08}px">ript</span></span>`;
+
+async function chart(w, h, opt = {}) {
+  let pts = [];
+  try { const r = await fetch('https://ript-backend.onrender.com/marks?since=' + (Date.now() - 60*60e3)); pts = (await r.json()).map(([t,m]) => [t, Number(m)/1e6]); } catch {}
+  if (pts.length < 10) pts = Array.from({length:120},(_, i) => [Date.now()-(120-i)*30e3, 59.4 + Math.sin(i/9)*.12 + i*.002]);
+  const step = Math.max(1, Math.floor(pts.length/240)); pts = pts.filter((_, i) => i % step === 0 || i === pts.length-1);
+  const ys = pts.map(p => p[1]); let lo = Math.min(...ys), hi = Math.max(...ys); const pad = (hi-lo)*0.25 || 0.05; lo -= pad; hi += pad;
+  const t0 = pts[0][0], t1 = pts.at(-1)[0];
+  const padR = 78, padB = 30, iw = w - padR, ih = h - padB;
+  const top = 16; const X = t => (t - t0)/(t1 - t0) * (iw - 10), Y = v => top + (1 - (v - lo)/(hi - lo)) * (ih - top);
+  let d = `M${X(pts[0][0])},${Y(pts[0][1])}`; for (let i = 1; i < pts.length; i++) d += `H${X(pts[i][0])}V${Y(pts[i][1])}`;
+  const last = pts.at(-1)[1], ly = Y(last), lx = X(t1);
+  let grid = '', ylab = '';
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi-lo)*k/4, y = Y(v); grid += `<line x1="0" x2="${iw}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)" stroke-dasharray="2 5"/>`; if (Math.abs(y - Y(pts.at(-1)[1])) > 20) ylab += `<text x="${iw+14}" y="${y+4}" fill="#6c7180" font-size="12" font-family="JetBrains Mono">${v.toFixed(2)}</text>`; }
+  let xlab = ''; for (let k = 0; k < 4; k++) { const t = t0 + (t1-t0)*k/3; const s = new Date(t).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); xlab += `<text x="${Math.min(X(t), iw-70)}" y="${h-6}" fill="#6c7180" font-size="12" font-family="JetBrains Mono">${s}</text>`; }
+  const svg = `<svg width="${w}" height="${h}"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4f5f8" stop-opacity=".18"/><stop offset="1" stop-color="#f4f5f8" stop-opacity="0"/></linearGradient></defs>
+   ${grid}<path d="${d}V${ih}H${X(pts[0][0])}Z" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#f4f5f8" stroke-width="2.2" stroke-linejoin="round"/>
+   <line x1="0" x2="${iw}" y1="${ly}" y2="${ly}" stroke="rgba(244,245,248,.45)" stroke-dasharray="4 4"/>
+   <circle cx="${lx}" cy="${ly}" r="9" fill="#f4f5f8" opacity=".18"/><circle cx="${lx}" cy="${ly}" r="4" fill="#f4f5f8"/>
+   <rect x="${iw+4}" y="${ly-12}" width="70" height="24" rx="5" fill="#f4f5f8"/><text x="${iw+12}" y="${ly+5}" fill="#07080b" font-size="13" font-weight="600" font-family="JetBrains Mono">${last.toFixed(2)}</text>
+   ${ylab}${xlab}</svg>`;
+  const chg = (last - pts[0][1]) / pts[0][1] * 100;
+  return { svg, last, chg };
+}
+
+async function terminal(w, h) {
+  const c = await chart(w - 48, h - 128);
+  return `<div class="card" style="width:${w}px;height:${h}px;padding:22px 24px;position:relative">
+   <div style="display:flex;align-items:center;justify-content:space-between">
+     <div style="display:flex;align-items:center;gap:12px">
+       <span style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#9945ff,#14f195);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#07080b">S</span>
+       <span style="font-weight:600;font-size:17px">SOL-PERP</span>
+       <span class="chip" style="font-size:11px;padding:3px 9px">devnet</span>
+     </div>
+     <span class="chip"><span class="dot"></span>batch auction · 1 s</span>
+   </div>
+   <div style="margin-top:14px;display:flex;align-items:baseline;gap:12px">
+     <span class="mono" style="font-size:34px;font-weight:600;letter-spacing:-.02em">$${c.last.toFixed(3)}</span>
+     <span class="mono" style="font-size:14px;color:${c.chg>=0?'#2fd19a':'#ff5a73'}">${c.chg>=0?'+':''}${c.chg.toFixed(2)}% 1h</span>
+   </div>
+   <div style="margin-top:10px">${c.svg}</div>
+  </div>`;
+}
+
+const pages = {
+  'mark-dark': () => `<div class="asset dark" style="width:1024px;height:1024px">${mark(620, D)}</div>`,
+  'mark-light': () => `<div class="asset light" style="width:1024px;height:1024px">${mark(620, L)}</div>`,
+  'mark-transparent-white': () => `<div class="asset" style="width:1024px;height:1024px">${mark(1024, D)}</div>`,
+  'mark-transparent-black': () => `<div class="asset" style="width:1024px;height:1024px">${mark(1024, L)}</div>`,
+  'avatar-dark': () => `<div class="asset glow" style="width:800px;height:800px"><div class="dots"></div>${mark(460, D)}</div>`,
+  'avatar-light': () => `<div class="asset glowlight" style="width:800px;height:800px">${mark(460, L)}</div>`,
+  'logo-dark': () => `<div class="asset dark" style="width:1600px;height:640px">${lockup(220, D, '#f4f5f8')}</div>`,
+  'logo-light': () => `<div class="asset light" style="width:1600px;height:640px">${lockup(220, L, '#0a0a0c')}</div>`,
+  'logo-transparent-white': () => `<div class="asset" style="width:1400px;height:420px">${lockup(220, D, '#f4f5f8')}</div>`,
+  'logo-transparent-black': () => `<div class="asset" style="width:1400px;height:420px">${lockup(220, L, '#0a0a0c')}</div>`,
+  'banner-x': async () => `<div class="asset glow" style="width:1500px;height:500px;justify-content:flex-start;padding:0 70px 0 90px;gap:60px">
+     <div class="dots"></div>
+     <div style="position:relative;flex:1;margin-top:-60px">
+       ${lockup(40, D, '#f4f5f8')}
+       <div class="word" style="font-size:72px;margin-top:26px;line-height:1.02">Private perps.<br><span style="color:#8a90a0">Every layer.</span></div>
+       <div style="margin-top:22px;font-size:18px;color:#a3a8b5;line-height:1.5">SOL-PERP on Solana. Orders split across TEE nodes,<br>margin checked in Arcium MPC, money through Helius Rings.</div>
+     </div>
+     <div style="position:relative">${await terminal(640, 400)}</div></div>`,
+  'cover': async () => `<div class="asset glow" style="width:1600px;height:900px;flex-direction:column;justify-content:flex-start;padding:80px 100px 70px">
+     <div class="dots"></div>
+     <div style="position:relative;width:100%;display:flex;justify-content:space-between;align-items:center">
+       ${lockup(46, D, '#f4f5f8')}<span class="chip" style="font-size:16px;padding:8px 16px"><span class="dot"></span>Live on Solana devnet · ript-tan.vercel.app</span>
+     </div>
+     <div style="position:relative;width:100%;display:flex;gap:70px;margin-top:70px;align-items:flex-start">
+       <div style="flex:1">
+         <div class="word" style="font-size:96px;line-height:1">Private perps.<br><span style="color:#8a90a0">Every layer.</span></div>
+         <div style="margin-top:34px;display:grid;gap:14px;font-size:20px;color:#d6d9e0">
+           <div><span style="color:#6c7180" class="mono">01</span>&nbsp;&nbsp;Money in and out · <b>Helius Privacy Rings</b></div>
+           <div><span style="color:#6c7180" class="mono">02</span>&nbsp;&nbsp;Orders and positions · <b>Split-order nodes in TEEs</b></div>
+           <div><span style="color:#6c7180" class="mono">03</span>&nbsp;&nbsp;Margin and liquidations · <b>Arcium MPC</b></div>
+         </div>
+       </div>
+       <div>${await terminal(700, 470)}</div>
+     </div>
+     <div style="position:relative;width:100%;margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.08);padding-top:28px;font-size:18px;color:#a3a8b5">
+       <span>Built on <b style="color:#f4f5f8">Solana</b> · <b style="color:#f4f5f8">Pyth</b> · <b style="color:#f4f5f8">Helius</b> · <b style="color:#f4f5f8">Phala</b> · <b style="color:#f4f5f8">Arcium</b></span>
+       <span class="mono" style="color:#6c7180">SOL-PERP · USDC margin · up to 10x</span>
+     </div></div>`,
+};
+(async () => { const k = location.hash.slice(1); document.getElementById('root').innerHTML = await pages[k](); document.fonts && await document.fonts.ready; window.__ready = true; })();
+</script></body></html>
