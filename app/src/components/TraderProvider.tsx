@@ -149,11 +149,15 @@ export function TraderProvider({ children }: { children: ReactNode }) {
     await Promise.all([refreshBalances(), readPosition().catch((e) => console.warn("position", e))]);
   }, [refreshBalances, readPosition]);
 
+  // Through a ref: `refresh` changes identity when the wallet adapter re-renders, and an
+  // effect keyed on it would restart (and re-read everything) on every render.
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
   useEffect(() => {
-    void refresh();
-    const t = setInterval(() => void refresh(), 15_000);
+    void refreshRef.current();
+    const t = setInterval(() => void refreshRef.current(), 15_000);
     return () => clearInterval(t);
-  }, [refresh, tradingKey]);
+  }, [tradingKey, wallet, chain]);
 
   // When a batch with one of our orders settles, attach the result and re-read the position.
   useEffect(
