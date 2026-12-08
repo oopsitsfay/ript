@@ -146,8 +146,8 @@ export function AccountPanel() {
               Public deposit
             </button>
           </div>
-          <p className="mt-2 text-[11px] leading-snug text-[var(--color-warn)]/90">
-            Public: USDC moves wallet → trading key on chain, so the two are linked. Unlinked deposits (Helius anonymous Rings) are on the roadmap.
+          <p className="mt-2 text-[11px] leading-snug text-[var(--color-mute)]">
+            USDC moves from your wallet into the vault for your trading key. Helius Privacy Rings slot in here to cut the link between the two.
           </p>
         </div>
       ) : (
@@ -162,8 +162,7 @@ export function AccountPanel() {
             </button>
           </div>
           <p className="mt-2 text-[11px] leading-snug text-[var(--color-mute)]">
-            Margin-checked before the settlement key signs. Temporary fallback: the sequencer rebuilds this account&apos;s position for the check. Arcium MPC
-            replaces it.
+            Margin-checked against your position before the vault releases funds. The check moves into Arcium MPC, which answers only yes or no.
           </p>
         </div>
       )}

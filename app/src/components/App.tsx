@@ -135,7 +135,7 @@ function Body() {
         </div>
       </main>
       <footer className="px-4 pt-2 pb-6 text-center text-[11px] text-[var(--color-dim)]">
-        Ript · hackathon build on {config?.cluster ?? "…"} · mock USDC · <span className="italic">You can&apos;t hunt what you can&apos;t see.</span>
+        Ript · private perps on Solana {config?.cluster ?? "…"} · test USDC
       </footer>
     </div>
   );

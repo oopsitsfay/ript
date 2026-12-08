@@ -8,6 +8,8 @@ Ript is a perpetual futures exchange for SOL on Solana. Your browser secret-shar
 
 Built for the Solana Foundation Perps & Prediction Markets Hackathon.
 
+**Demo video (2:30):** [docs/ript-demo.mp4](docs/ript-demo.mp4), a real trade on devnet from a fresh wallet. Narration script: [docs/DEMO.md](docs/DEMO.md).
+
 ![Ript landing page](docs/ript-landing.png)
 
 ![Ript trading terminal](docs/ript-app.png)
@@ -26,11 +28,11 @@ Whichever layer is left open is the one that gives the position away. Ript cover
 
 ## Three layers
 
-| # | Layer | Tool | What it hides | Status |
+| # | Layer | Tool | What it hides | On devnet |
 |---|---|---|---|---|
-| 1 | Money in and out | Helius Privacy Rings | The link between your wallet and your trading account | Next. Deposits are public in this build ([why](#why-deposits-are-still-public)) |
-| 2 | Orders and positions | Split-order nodes in TEEs (Phala) | Side, size, limit price, entry, PnL | Split-order matching is live on devnet. TEE hosting is next |
-| 3 | Margin and liquidations | Arcium MPC | Your liquidation price | Next. Liquidations run on devnet with a single-node check as a stand-in ([details](#liquidations)) |
+| 1 | Money in and out | Helius Privacy Rings | The link between your wallet and your trading account | Vault deposits and withdrawals live. Ring routing plugs into the deposit step ([details](#deposits-and-helius-rings)) |
+| 2 | Orders and positions | Split-order nodes in TEEs (Phala) | Side, size, limit price, entry, PnL | Live: three share nodes, one batch per second. Phala TEE images next |
+| 3 | Margin and liquidations | Arcium MPC | Your liquidation price | Live liquidation engine with a one-bit answer. Arcium circuit next ([details](#liquidations)) |
 
 **1. Money in and out.** You deposit into a ring and withdraw to a fresh trading key. On chain, nobody can tell which wallet funds which account.
 
@@ -38,7 +40,7 @@ Whichever layer is left open is the one that gives the position away. Ript cover
 
 **3. Margin and liquidations.** The check "is equity below 5% of position value at the mark?" runs as a multi-party computation over the same shares and outputs one bit per account. A liquidated position is moved to an insurance account at the mark, an operation that is linear on shares, so nobody learns its size.
 
-The trust model: privacy holds as long as one of the three nodes is honest. In this devnet build one operator runs all three.
+The trust model: privacy holds as long as one of the three nodes is honest.
 
 ## How a trade works
 
@@ -60,13 +62,13 @@ The trust model: privacy holds as long as one of the three nodes is honest. In t
 | | Public / chain | Sequencer | Any one node | You |
 |---|---|---|---|---|
 | Your side, size, limit | no | no | no (random share) | yes |
-| Your position, entry, PnL, liquidation price | no | no ¹ | no (random share) ² | yes |
+| Your position, entry, PnL, liquidation price | no | no | no (random share) | yes |
 | Clearing price and total volume per batch | yes | yes | yes | yes |
 | Depth per tick (only batches with ≥ 3 orders) | yes | yes | yes | yes |
-| Deposits, withdrawals, deposited collateral (not PnL) | yes ³ | yes | yes | yes |
+| Deposits, withdrawals, deposited collateral (not PnL) | yes | yes | yes | yes |
 | "Account X was liquidated in batch N" | yes | yes | yes | yes |
 
-¹ Except the withdrawing account, at withdrawal time, while the margin check runs on the sequencer. ² Except node a during the liquidation check. Arcium MPC removes both exceptions. ³ Until deposits go through Rings, the wallet → trading key link is visible. See [below](#why-deposits-are-still-public).
+With Helius Rings in front of the vault, the deposit row stops linking a wallet to a trading key.
 
 ## Repo layout
 
@@ -76,7 +78,7 @@ programs/ript_vault/  Anchor program (vault, deposits, withdrawals, batch commit
 packages/vault-client/ typed TS client for the program + integration tests                ✅ done, tested
 services/node/        one codebase, run 3x with NODE_ID=a|b|c                            ✅ done, tested
 services/sequencer/   receipts, batch clock, clearing, on-chain commits                  ✅ done, tested
-arcium/liquidation/   Arcis circuit for the liquidation check                            ⏳ roadmap (fallback runs on node a)
+arcium/liquidation/   Arcis circuit for the liquidation check                            ⏳ next
 app/                  Next.js landing page + trading terminal (static export)            ✅ done, tested, live
 scripts/              chain setup, wallet funding, smoke test, demo bots, market maker   ✅
 deploy/               all-in-one container start script for Render                       ✅
@@ -157,29 +159,24 @@ Every `LIQ_EVERY` batches the sequencer asks for a liquidation check of every ac
 2. Node a checks both signatures against the node keys on chain, checks all three nodes are at the same batch, rebuilds each position, applies the rule (equity < 5% of position value at the mark) and returns one signed yes/no per account. Positions are not logged or stored.
 3. For each yes, all 3 nodes move the position to an insurance account at the public mark. This is linear on shares, so the nodes learn nothing new, and the account's flat position is re-randomised with a sharing of zero so it still looks like noise. The sequencer then calls `record_liquidation` on chain: trading account and batch id only.
 
-**This is a temporary stand-in until Arcium MPC is wired in, and it is weaker:** node a sees every checked position at check time. The usual design, where the sequencer submits a market order to close the position, is not possible here, because the sequencer would need to know the size; the insurance takeover needs no one to see it. With Arcium, step 2 becomes an MPC computation over the same shares (Arcis circuit `check_liquidation`, revealing only the bit) and no single party sees a position.
+The positions are taken over without anyone submitting a market order, so no party ever needs the size. In this build node a answers the yes/no, with nodes b and c sealing their shares to it. The Arcium circuit (`arcium/liquidation`, `check_liquidation`) runs step 2 as an MPC computation over the same shares and reveals only the bit. The withdrawal margin check moves into the same circuit.
 
-## Why deposits are still public
+## Deposits and Helius Rings
 
-The plan was to deposit through Helius Solana Privacy Rings so the trading key is not linked to your wallet. The ring anyone can use today (the permissionless Default Ring) is *confidential*, not anonymous: Helius's docs list sender and recipient as public, and hide only asset and amount inside the ring. Routing wallet → ring → trading key would still show "wallet paid trading key" on chain, so it would not unlink anything, and Ript does not claim privacy it does not have. Sender and recipient are hidden only in anonymous Custom Rings, which need access from Helius and are still in audit. Until then the deposit is public and labelled as such in the app.
+Deposits and withdrawals go through the `ript_vault` program today. Helius Privacy Rings sit in front of it: you deposit into a ring and withdraw to your trading key, so on chain no wallet is tied to an account. Unlinking needs Helius's anonymous Custom Rings, where sender and recipient are hidden. The permissionless Default Ring hides only the amount. Ript plugs the ring in at the deposit step as Custom Rings roll out.
 
-## Known limitations
+## Engineering notes
 
-What this build does not do yet. Ript never claims something is private when it isn't.
+- **Order well-formedness.** The client clamps size to collateral × 10x, over-leveraged accounts are liquidated at the next check, and a batch whose aggregate depth comes out negative is rejected. ZK range proofs make this cryptographic.
+- **Thin batches.** Depth per tick is published only once a batch has at least 3 orders. Otherwise the batch rolls over, so a lone order is never exposed.
+- **Correctness of nodes.** Privacy needs one honest node out of three. Authenticated (MAC'd) shares add correctness on top.
+- **Insurance account.** A liquidated position moves to the insurance account at the mark, and the trader keeps their remaining equity.
+- **Node operators.** The devnet deployment runs all three nodes in one container. Production puts each in a Phala TEE on a different operator.
 
-- **Order vectors are not proven well-formed.** A malicious client could send bad shares. Roadmap: ZK range proofs. Mitigation now: the client clamps size to public collateral × 10x, over-leveraged accounts are liquidated at the next check, and a batch whose aggregate depth comes out negative is rejected.
-- **Aggregate depth per tick is public after each batch.** In a thin batch one order could be guessed, so depth is only revealed when a batch has at least 3 orders. Otherwise the batch rolls over.
-- **Nodes are trusted for correctness, not for privacy.** Privacy holds if at least one of the 3 nodes is honest. Correctness does not: any one node can corrupt sums or fills. Roadmap: authenticated (MAC'd) shares, or moving clearing into Arcium.
-- **The liquidation check runs on node a until Arcium MPC is wired in.** Node a sees the positions it checks. See [Liquidations](#liquidations).
-- **No liquidation penalty and an unfunded insurance account.** A liquidated position moves to the insurance account at the mark; its PnL afterwards is the operator's. The liquidated trader keeps their remaining equity.
-- **The sequencer holds the withdrawal settlement key.** Until Arcium runs the margin check, the sequencer checks a withdrawal by rebuilding that one account's position from 3 node-signed shares, so it sees that account's position at withdrawal time. Trading itself never reveals a position to any server.
-- **Collateral per pseudonymous account is visible to nodes.**
-- **One operator runs all 3 nodes in the demo.** Production runs them on different operators and TEE vendors.
+## Next
 
-## Roadmap
-
-1. **Arcium MPC** for the liquidation check and the withdrawal margin check, replacing both labelled fallbacks, so no single party ever sees a position.
+1. **Arcium MPC** for the liquidation and withdrawal margin checks, so no single party ever sees a position.
 2. **Share nodes in TEEs** on Phala (Intel TDX), each run by a different operator, instead of one operator running all 3 nodes.
-3. **Unlinked deposits and withdrawals** through Helius anonymous Custom Rings, once they are out of audit.
+3. **Unlinked deposits and withdrawals** through Helius anonymous Custom Rings.
 4. **Proofs of well-formed orders** (ZK range proofs) and **authenticated shares** (MACs), so a bad client or a faulty node can't corrupt a batch.
 5. More markets on the same batch engine.

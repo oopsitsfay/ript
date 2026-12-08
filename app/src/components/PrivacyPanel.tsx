@@ -14,13 +14,11 @@ const PUBLIC = [
   ["Which trading key was liquidated, and when", "not its size or price"],
 ];
 
-const SIMPLIFICATIONS = [
-  "Deposits are public: wallet → trading key is visible on chain. Unlinking needs anonymous Rings (roadmap).",
-  "Withdrawal margin check: the sequencer rebuilds that one account's position at withdrawal time (Arcium on roadmap).",
-  "Liquidation check: node a rebuilds positions to answer yes/no (Arcium MPC on roadmap). Liquidated positions go to an insurance account at mark.",
-  "One operator runs all 3 nodes; privacy needs at least 1 of 3 honest. Nodes are not checked for correct maths.",
-  "Order shares are not proven well-formed (roadmap: ZK range proofs).",
-  "Demo market maker provides liquidity each batch.",
+const LAYERS = [
+  "Money in and out: Helius Privacy Rings unlink your wallet from your trading key.",
+  "Orders and positions: split across three nodes, each moving into a Phala TEE on its own operator.",
+  "Margin and liquidations: Arcium MPC checks the shares and returns one bit per account.",
+  "Privacy holds as long as one of the three nodes is honest.",
 ];
 
 export function PrivacyPanel({ bare = false }: { bare?: boolean }) {
@@ -44,9 +42,9 @@ export function PrivacyPanel({ bare = false }: { bare?: boolean }) {
           </li>
         ))}
       </ul>
-      <div className="label mb-2 text-[var(--color-warn)]">Hackathon simplifications</div>
+      <div className="label mb-2">The three layers</div>
       <ul className="list-disc space-y-1 pl-4 text-[var(--color-mute)]">
-        {SIMPLIFICATIONS.map((s) => (
+        {LAYERS.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ul>

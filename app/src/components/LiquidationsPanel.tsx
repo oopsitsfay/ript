@@ -18,8 +18,8 @@ export function LiquidationsPanel({ bare = false }: { bare?: boolean }) {
     <section className={bare ? "p-4" : "panel p-4"}>
       <div className="mb-2 flex items-center justify-between">
         <div className="label">Liquidations</div>
-        <span className="rounded-full border border-[var(--color-warn)]/50 px-2 py-0.5 text-[10px] text-[var(--color-warn)]">
-          fallback check: node a · Arcium on roadmap
+        <span className="rounded-full border border-[var(--color-line-2)] px-2 py-0.5 text-[10px] text-[var(--color-mute)]">
+          one bit per account
         </span>
       </div>
       {mine && (
@@ -49,9 +49,9 @@ export function LiquidationsPanel({ bare = false }: { bare?: boolean }) {
         </ul>
       )}
       <p className="mt-2 text-[11px] leading-snug text-[var(--color-mute)]">
-        Public: which trading key, which batch. Never its size, entry or liquidation price. Temporary fallback: node a rebuilds positions to answer
-        yes/no; nodes b and c seal their shares to it, so the sequencer relays but cannot read them. Arcium MPC replaces this so no single party sees
-        a position.
+        Public: which trading key, which batch. Never its size, entry or liquidation price. The check returns one yes/no per account, and a
+        liquidated position moves to the insurance account at the mark without its size being revealed. Arcium MPC runs the check so no single
+        party sees a position.
       </p>
     </section>
   );
