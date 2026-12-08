@@ -24,31 +24,62 @@
 
 > Ript · Private perps. Every layer.
 
-## X post (fits 280 characters)
+## Main post (long, X Premium)
 
-> Ript: private perps on Solana.
+> Every trade on a public perp DEX is a signal someone else can trade against.
 >
-> Money in and out through Helius Privacy Rings. Orders split across TEE nodes and matched in 1s batch auctions. Margin and liquidations checked in Arcium MPC.
+> Your position size is visible. Your entry is visible. Your liquidation price is visible. So anyone watching the chain knows exactly where your stop is and how much it takes to push price there. Large traders get hunted, copied and front-run, which is why most of them still trade on centralised exchanges.
 >
-> No layer left public.
+> Private perps exist to fix this, but almost all of them protect one part of the trade and leave the rest public.
 >
-> Live on devnet → ript-tan.vercel.app
+> Hide the deposits, and your orders and positions still sit in the open.
+> Hide the order book, and the deposit still links the account to your wallet, while the risk engine sees every position to check margin.
+> Hide the liquidation check, and the position it checks was public the moment you opened it.
+>
+> A position leaks through whichever layer is left open. So "private" only means something if every layer is covered.
+>
+> That's what Ript is: a perpetual futures exchange for SOL on Solana, private at every layer, with each layer handled by the tool built for it.
+>
+> 1. Money in and out: Helius Privacy Rings. You deposit into a ring and withdraw to a fresh trading key, so nobody can tie a wallet to an account.
+>
+> 2. Orders and positions: split-order nodes in TEEs. Your browser splits every order into three random shares and sends one to each node. A node only ever holds noise. Matching is a one-second batch auction that needs nothing but addition, so the nodes sum their shares and the batch clears at one price for everyone. No node ever sees an order, and nobody can jump the queue.
+>
+> 3. Margin and liquidations: Arcium MPC. The margin check runs over the same shares and returns one bit per account: liquidate or not. Your liquidation price is never revealed to anyone.
+>
+> What stays public is only what a market needs: the clearing price and total volume of each batch, committed to Solana. Your entry, PnL and liquidation price exist in one place: your browser.
+>
+> It's live on Solana devnet now. Connect a wallet, take test USDC, open a position, then open the privacy inspector and look at what a node actually holds: random numbers.
+>
+> ript-tan.vercel.app
+>
+> Built for the @solana Perps & Prediction Markets hackathon.
 
-## Submission post (longer, for X Premium or a thread)
+## Short post (280 characters)
 
-> Ript: private perps on Solana, built for the @solana Perps & Prediction Markets hackathon.
+> If your liquidation price is public, someone will trade against it.
 >
-> Private perps today hide one part of a trade. A position still leaks through the deposit that funded it, the orders that built it, or the margin check that watches it.
+> Ript is a perp DEX on Solana where it isn't. Deposits through Helius Rings, orders split across TEE nodes, liquidations checked in Arcium MPC.
 >
-> Ript covers all three:
+> Nothing about your position is public.
 >
-> → Money in and out: Helius Privacy Rings
-> → Orders and positions: your browser splits every order into 3 random shares, one per node. Nodes run in TEEs and match in a 1s batch auction on the shares alone
-> → Margin and liquidations: Arcium MPC, one bit out per account
+> ript-tan.vercel.app
+
+## Demo post (attach ript-demo.mp4)
+
+> One trade on Ript, start to finish:
 >
-> Every batch clears at one price and is committed to Solana. Your entry, PnL and liquidation price exist only in your browser.
+> Deposit 500 USDC. Open a 5x long on SOL. Filled at the batch price in one second.
 >
-> Live on devnet: ript-tan.vercel.app
-> Demo: [attach docs/ript-demo.mp4]
+> Then look at what the server holds: random numbers. Your position only exists in your browser.
 >
-> @heliuslabs @PhalaNetwork @ArciumHQ @PythNetwork
+> Private perps on Solana, live on devnet → ript-tan.vercel.app
+
+## How it works (reply under the main post)
+
+> How Ript matches orders nobody can read:
+>
+> Your browser turns an order into two vectors over a 41-tick price grid and splits every number into 3 random shares. Each node gets one share.
+>
+> Once a second, every node adds up its shares. Only the combined demand and supply come out, and the batch clears at one price.
+>
+> Addition works on shares, so no node ever needs to see an order.
