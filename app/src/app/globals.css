@@ -702,8 +702,8 @@ html[data-theme="dark"] .wallet-adapter-modal-list .wallet-adapter-button:hover 
 }
 
 /* ---------------------------------------------------- off-white band
- * A light sheet inside the page, in either theme: it resets the colour tokens locally. */
-html .band-light,
+ * Dark theme only: a light sheet inside the page that resets the colour tokens locally.
+ * In the light theme the section is part of the normal page. */
 html[data-theme="dark"] .band-light {
   --color-panel: #ffffff;
   --color-panel-2: #f1f1ed;
@@ -725,7 +725,6 @@ html[data-theme="dark"] .band-light {
   margin: 0 6px;
 }
 @media (min-width: 768px) {
-  html .band-light,
   html[data-theme="dark"] .band-light {
     border-radius: 48px;
     margin: 0 16px;
@@ -745,7 +744,7 @@ html[data-theme="dark"] .band-light [class*="bg-white"] { background-color: rgba
 }
 
 /* the market part of the band: the light theme's glowing canvas, white fading into lavender */
-.band-market {
+html[data-theme="dark"] .band-market {
   --color-panel: rgba(255, 255, 255, 0.74);
   --color-panel-2: #eef0f5;
   --color-line: rgba(12, 14, 24, 0.08);
