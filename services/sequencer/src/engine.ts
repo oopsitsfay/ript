@@ -146,6 +146,7 @@ export class Engine {
   private queue: OpenBatch[] = [];
   private draining = false;
   private committing = false;
+  private lastCommitError: string | null = null;
   private timer?: NodeJS.Timeout;
   halted: string | null = null;
 
@@ -539,9 +540,32 @@ export class Engine {
       this.broadcast({ type: "commit", start, end, signature: sig });
       this.log.info(`committed batches ${start}..${end}: ${sig}`);
     } catch (e) {
-      this.log.warn(`commit ${start}..${end} failed, will retry: ${(e as Error).message}`);
+      this.lastCommitError = (e as Error).message;
+      this.log.warn(`commit ${start}..${end} failed, will retry: ${this.lastCommitError}`);
+      await this.resyncCommits();
     } finally {
       this.committing = false;
+    }
+  }
+
+  /**
+   * A commit can land on chain even when its confirmation is lost (RPC timeout). The chain
+   * then expects a later start, so retrying the old range fails forever. Re-read the chain's
+   * next batch id and drop anything it has already committed.
+   */
+  private async resyncCommits(): Promise<void> {
+    try {
+      const chainNext = (await this.chain.config()).nextBatchId;
+      const u = this.s.uncommitted;
+      if (chainNext > u.start) {
+        u.batches = u.batches.filter((b) => b.id >= chainNext);
+        this.log.warn(`commits resynced with chain: ${u.start}..${chainNext - 1} were already on chain`);
+        u.start = chainNext;
+        this.lastCommitError = null;
+        this.persist();
+      }
+    } catch (e) {
+      this.log.warn(`commit resync failed: ${(e as Error).message}`);
     }
   }
 
@@ -599,7 +623,7 @@ export class Engine {
       backstop: this.s.backstop,
       fundingId: this.s.fundingId,
       liquidations: { checker: this.cfg.liqEvery ? "node-a (fallback)" : "off", every: this.cfg.liqEvery, count: this.s.liquidations?.length ?? 0 },
-      uncommitted: { start: this.s.uncommitted.start, count: this.s.uncommitted.batches.length },
+      uncommitted: { start: this.s.uncommitted.start, count: this.s.uncommitted.batches.length, lastError: this.lastCommitError },
       lastCommit: this.s.commits[this.s.commits.length - 1] ?? null,
       halted: this.halted,
     };
