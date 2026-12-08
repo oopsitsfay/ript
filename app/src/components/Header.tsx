@@ -5,6 +5,7 @@ import Link from "next/link";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { useMarket } from "./MarketProvider";
 import { Logo } from "./Logo";
+import { SiteMenu } from "./SiteMenu";
 import { usd } from "@/lib/format";
 
 function Countdown({ closesAt, batchMs }: { closesAt: number; batchMs: number }) {
@@ -51,9 +52,14 @@ export function Header() {
   return (
     <header className="pointer-events-none sticky top-0 z-20 pt-[max(10px,env(safe-area-inset-top))] pb-1">
       <div className="mx-auto flex max-w-[1600px] items-center gap-2 px-3 md:gap-3">
-        <div className="glass-pill solid pointer-events-auto flex h-12 shrink-0 items-center gap-3 px-4">
+        <div className="glass-pill solid pointer-events-auto flex h-12 shrink-0 items-center gap-3 px-3.5 sm:px-4">
           <Link href="/" aria-label="Ript home" className="shrink-0">
-            <Logo size={20} />
+            <span className="sm:hidden">
+              <Logo size={20} withText={false} />
+            </span>
+            <span className="hidden sm:inline">
+              <Logo size={20} />
+            </span>
           </Link>
           <div className="hidden shrink-0 items-center gap-2 border-l border-[var(--color-line-2)] pl-3 md:flex">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-[#9945ff] to-[#14f195] text-[10px] font-black text-black">S</span>
@@ -115,6 +121,14 @@ export function Header() {
         <div className="glass-pill solid r pointer-events-auto flex h-12 shrink-0 items-center p-1.5">
           <WalletMultiButton />
         </div>
+        <SiteMenu
+          links={[
+            { href: "/", label: "Home" },
+            { href: "/#how", label: "How it works" },
+            { href: "/#privacy", label: "Privacy" },
+            { href: "/#roadmap", label: "Roadmap" },
+          ]}
+        />
       </div>
       {state?.engine.halted && (
         <div className="pointer-events-auto mx-auto mt-2 w-fit rounded-full border border-[var(--color-short)]/30 bg-white/80 px-4 py-1 text-center text-xs text-[var(--color-short)] backdrop-blur">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Ambient } from "@/components/Ambient";
 import { LiveStats, NoiseWall } from "@/components/landing/Live";
+import { SiteMenu } from "@/components/SiteMenu";
 
 const REPO = process.env.NEXT_PUBLIC_REPO_URL;
 
@@ -161,6 +162,16 @@ export default function Landing() {
               Launch app <Arrow />
             </Link>
           </div>
+          <SiteMenu
+            links={[
+              { href: "#problem", label: "Why" },
+              { href: "#how", label: "How it works" },
+              { href: "#privacy", label: "Privacy" },
+              { href: "#roadmap", label: "Roadmap" },
+              { href: "/trade/", label: "Trading terminal" },
+              ...(REPO ? [{ href: REPO, label: "GitHub", external: true }] : []),
+            ]}
+          />
         </nav>
       </header>
 

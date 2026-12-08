@@ -615,3 +615,75 @@ input[type="range"].lev::-moz-range-thumb {
 .wallet-adapter-dropdown-list-item:hover {
   background: var(--color-ink-2) !important;
 }
+
+/* --------------------------------------------------------- dark mode (default; light via the menu) */
+html[data-theme="dark"] {
+  --color-ink: #07080b; --color-ink-2: #0e1016;
+  --color-panel: rgba(18, 20, 27, 0.72); --color-panel-2: #171a22;
+  --color-line: rgba(255,255,255,0.08); --color-line-2: rgba(255,255,255,0.16);
+  --color-mute: #a3a8b5; --color-dim: #6c7180; --color-text: #f4f5f8;
+  --color-long: #2fd19a; --color-short: #ff5a73; --color-accent: #f4f5f8; --color-accent-2: #8a90a0; --color-warn: #f0a640;
+}
+html[data-theme="dark"] { background: #07080b !important; color-scheme: dark; }
+html[data-theme="dark"] .ambient { background: radial-gradient(60% 45% at 50% 30%, #1a1d27 0%, rgba(26,29,39,0) 70%), radial-gradient(130% 100% at 50% 20%, #0c0e14 0%, #08090d 55%, #050608 100%) !important; }
+html[data-theme="dark"] .ambient .orb.tl,
+html[data-theme="dark"] .ambient .orb.tr { background: radial-gradient(circle, rgba(170,182,220,.22) 0%, rgba(170,182,220,0) 62%) !important; }
+html[data-theme="dark"] .ambient .orb.bl,
+html[data-theme="dark"] .ambient .orb.br { background: radial-gradient(circle, rgba(200,190,230,.16) 0%, rgba(200,190,230,0) 62%) !important; }
+html[data-theme="dark"] .ambient .halo { opacity: .35 !important; }
+html[data-theme="dark"] .ambient .halo::after { background: radial-gradient(circle, rgba(255,255,255,.10) 0%, rgba(255,255,255,.04) 45%, transparent 75%) !important; }
+html[data-theme="dark"] .ambient .fan { opacity: .07 !important; }
+html[data-theme="dark"] .ambient .rings { background: repeating-radial-gradient(circle, transparent 0 58px, rgba(255,255,255,.07) 58px 59px) !important; }
+html[data-theme="dark"] .ambient .dots { background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.2px) !important; }
+html[data-theme="dark"] .btn { background: rgba(255,255,255,.04) !important; color: var(--color-text); }
+html[data-theme="dark"] .btn-primary { background: #f4f5f8 !important; border-color: #f4f5f8 !important; color: #07080b !important; box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 8px 28px -8px rgba(255,255,255,.35) !important; }
+html[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #ffffff !important; }
+html[data-theme="dark"] .input { background: rgba(255,255,255,.03) !important; color: var(--color-text); }
+html[data-theme="dark"] .seg > button[data-on="true"] { background: rgba(255,255,255,.1) !important; }
+html[data-theme="dark"] input[type="range"].lev::-webkit-slider-thumb { background: #07080b !important; }
+html[data-theme="dark"] .gradient-text { background: linear-gradient(100deg,#f4f5f8 0%,#f4f5f8 38%,#6c7180 50%,#f4f5f8 62%,#f4f5f8 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; background-size: 200% 100% !important; }
+html[data-theme="dark"] .panel { box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 20px 40px -20px rgba(0,0,0,.6) !important; }
+html[data-theme="dark"] .glass-pill { background: rgba(20,22,30,.55) !important; border-color: rgba(255,255,255,.12) !important; box-shadow: 0 10px 30px -12px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.12) !important; }
+html[data-theme="dark"] .glass-pill.solid { background: rgba(16,18,25,.82) !important; }
+html[data-theme="dark"] .glass-pill::before { background: radial-gradient(40% 60% at 30% 40%, rgba(150,165,220,.18), transparent 70%), radial-gradient(35% 55% at 70% 60%, rgba(220,180,230,.14), transparent 70%) !important; }
+html[data-theme="dark"] .glass-sign { background: rgba(20,22,30,.85) !important; border-color: rgba(255,255,255,.14) !important; }
+html[data-theme="dark"] .wallet-adapter-button-trigger { background: #f4f5f8 !important; color: #07080b !important; }
+html[data-theme="dark"] .wallet-adapter-modal-wrapper { background: #12141b !important; }
+html[data-theme="dark"] [class*="bg-white"] { background-color: rgba(255,255,255,.05) !important; }
+html[data-theme="dark"] svg text[fill="#fff"] { fill: #07080b !important; }
+html[data-theme="dark"] svg circle[fill="#fff"] { fill: #07080b !important; }
+html[data-theme="dark"] .wallet-adapter-modal-overlay { background: rgba(4, 5, 8, 0.6) !important; }
+html[data-theme="dark"] .wallet-adapter-modal-list .wallet-adapter-button:hover { background: rgba(255, 255, 255, 0.06) !important; }
+
+/* --------------------------------------------------------- three-line menu */
+.menu-line {
+  position: absolute;
+  left: 0;
+  display: block;
+  height: 2px;
+  width: 100%;
+  border-radius: 2px;
+  background: var(--color-text);
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+.menu-sheet {
+  z-index: 40;
+  background: color-mix(in srgb, var(--color-ink) 88%, transparent);
+  border: 1px solid var(--color-line-2);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+  animation: rise 0.18s ease-out;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+.menu-item:hover {
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+}
