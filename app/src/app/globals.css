@@ -718,8 +718,9 @@ html[data-theme="dark"] .band-light {
   --color-accent-2: #6d7282;
   --color-warn: #b0650b;
   position: relative;
+  overflow: hidden;
   color: var(--color-text);
-  background: #f7f6f2;
+  background: #ffffff;
   border-radius: 36px;
   margin: 0 6px;
 }
@@ -741,4 +742,20 @@ html[data-theme="dark"] .band-light [class*="bg-white"] { background-color: rgba
   border-radius: 3px;
   background: repeating-linear-gradient(135deg, var(--color-text) 0 4px, color-mix(in srgb, var(--color-text) 75%, transparent) 4px 8px);
   opacity: 0.85;
+}
+
+/* the market part of the band: the light theme's glowing canvas, white fading into lavender */
+.band-market {
+  --color-panel: rgba(255, 255, 255, 0.74);
+  --color-panel-2: #eef0f5;
+  --color-line: rgba(12, 14, 24, 0.08);
+  --color-line-2: rgba(12, 14, 24, 0.15);
+  background:
+    linear-gradient(to bottom, #ffffff 0, rgba(255, 255, 255, 0) 140px),
+    radial-gradient(45% 55% at 8% 18%, #ccd6ff 0%, rgba(204, 214, 255, 0) 70%),
+    radial-gradient(45% 55% at 92% 18%, #ccd6ff 0%, rgba(204, 214, 255, 0) 70%),
+    radial-gradient(50% 55% at 14% 100%, #ecdcff 0%, rgba(236, 220, 255, 0) 70%),
+    radial-gradient(50% 55% at 86% 100%, #ecdcff 0%, rgba(236, 220, 255, 0) 70%),
+    radial-gradient(60% 45% at 50% 40%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(to bottom, #f8f9fc, #eef0f6);
 }

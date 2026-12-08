@@ -230,9 +230,11 @@ export default function Landing() {
             <PrivacyPreview />
           </div>
         </div>
-        <div className="mx-auto max-w-6xl px-5 pt-16 pb-16 md:pb-20">
-          <div className="label mb-3">The market right now</div>
-          <LiveStats />
+        <div className="band-market mt-16">
+          <div className="mx-auto max-w-6xl px-5 pt-16 pb-16 md:pb-20">
+            <div className="label mb-3">The market right now</div>
+            <LiveStats />
+          </div>
         </div>
       </section>
 
