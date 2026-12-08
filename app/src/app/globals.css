@@ -315,9 +315,6 @@ input[type="range"].lev::-moz-range-thumb {
   bottom: -15vh;
   left: 0;
   right: 0;
-  /* fade the top edge into the page colour: Safari paints the strip behind the clock and
-     battery with that plain colour, so the glow must meet it without a seam */
-  mask-image: linear-gradient(to bottom, transparent 15vh, #000 calc(15vh + 150px));
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
