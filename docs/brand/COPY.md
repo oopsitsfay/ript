@@ -83,3 +83,31 @@
 > Once a second, every node adds up its shares. Only the combined demand and supply come out, and the batch clears at one price.
 >
 > Addition works on shares, so no node ever needs to see an order.
+
+## Post: the issue with private DEXs on Solana (long, X Premium)
+
+> Most "private" DEXs on Solana aren't private. They just move who gets to see your trade.
+>
+> Here's what that usually looks like:
+>
+> The operator sees everything. Orders go to one server or one enclave that reads them in plain text to match them. You're no longer exposed to the chain, but you're fully exposed to whoever runs the box.
+>
+> Settlement gives it away. The order is hidden, but every fill lands on chain one trade at a time, with size and price. Watch the settlements and you rebuild the book.
+>
+> The deposit links you. You trade from a "private" account that was funded straight from your main wallet. Anyone can follow the money in.
+>
+> The risk engine sees every position. To check margin and liquidate, it needs your size, entry and collateral. So your liquidation price sits on a server, ready to be leaked or hunted.
+>
+> Each of these fixes one leak and leaves the others open. For a perp, one open layer is enough to expose the position.
+>
+> Ript is built so no single party ever holds your trade:
+>
+> → No one reads your order. Your browser splits it into three random shares across three nodes running in TEEs. Each node holds noise.
+> → No per-trade settlement. Orders clear in one-second batch auctions at a single price. Only the batch total and clearing price go on chain.
+> → No link from your wallet. Money goes in and out through Helius Privacy Rings.
+> → No one sees your liquidation price. Margin is checked in Arcium MPC, which returns one bit: liquidate or not.
+>
+> Your entry, size, PnL and liquidation price exist only in your browser.
+>
+> Private perps on Solana. Every layer.
+> Live on devnet → ript-tan.vercel.app
