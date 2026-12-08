@@ -94,6 +94,12 @@ function LayerStack() {
   );
 }
 
+const SPECS = [
+  ["Market", "SOL-PERP, USDC margin, up to 10x"],
+  ["Matching", "1 s batch auction, 41 price ticks"],
+  ["Trust", "Private if one of three nodes is honest"],
+];
+
 const GAPS = [
   {
     t: "Private deposits only",
@@ -173,18 +179,28 @@ export default function Landing() {
       <section className="relative pt-16">
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-20 pb-16 md:pt-28 lg:grid-cols-[1.1fr_1fr]">
           <div className="rise">
-            <span className="chip border-[var(--color-accent)]/40 text-[var(--color-text)]">
-              <span className="pulse h-1.5 w-1.5 rounded-full bg-[var(--color-long)]" /> SOL-PERP · live on Solana devnet
-            </span>
-            <h1 className="display mt-6 text-5xl leading-[1.04] font-bold md:text-[4rem]">
+            <h1 className="display text-5xl leading-[1.04] font-bold md:text-[4rem]">
               Private perps.
               <br />
               <span className="gradient-text">Every layer.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-[var(--color-mute)]">
-              Most private perps hide one thing: the deposit, the order book or the liquidation check. Ript puts the right tool on each layer. Helius
-              Rings for the money, split-order nodes in TEEs for the trades, and Arcium MPC for liquidations.
-            </p>
+            <div className="mt-7 max-w-xl border-l-2 border-[var(--color-line-2)] pl-5">
+              <div className="label">What Ript is</div>
+              <p className="mt-2 text-[16px] leading-relaxed text-[var(--color-mute)]">
+                A perpetual futures exchange for SOL on Solana. Your browser secret-shares every order across three independent nodes, and a one-second
+                batch auction matches orders on those shares directly, so no machine ever holds a readable order or position. Around that core, the share
+                nodes move into TEEs, margin and liquidation checks move to Arcium MPC and output a single bit, and deposits and withdrawals go through
+                Helius Privacy Rings.
+              </p>
+              <dl className="mt-5 grid gap-3 text-[13px] sm:grid-cols-3">
+                {SPECS.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="label">{k}</dt>
+                    <dd className="mt-1 text-[var(--color-text)]">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/trade/" className="btn btn-primary px-5 py-3 text-[15px]">
                 Open the terminal <Arrow />
@@ -193,13 +209,13 @@ export default function Landing() {
                 See the design
               </a>
             </div>
-            <p className="mt-4 text-xs text-[var(--color-dim)]">Devnet, test USDC from the built-in faucet, any Solana wallet.</p>
           </div>
           <div className="rise [animation-delay:150ms]">
             <LayerStack />
           </div>
         </div>
         <div className="mx-auto max-w-6xl px-5 pb-8">
+          <div className="label mb-3">The market right now</div>
           <LiveStats />
         </div>
       </section>
@@ -209,7 +225,7 @@ export default function Landing() {
         id="gap"
         eyebrow="The gap"
         title="One private layer is not a private exchange."
-        intro="A perp touches your money, your orders and your risk. Leave any one of them in the open and your position can be read from it."
+        intro="Private perps so far protect one part of the trade and leave the rest on display. But a position leaks through whichever part is still public: the deposit that funded it, the orders that built it, or the margin check that watches it."
       >
         <div className="grid gap-4 md:grid-cols-3">
           {GAPS.map((p) => (
