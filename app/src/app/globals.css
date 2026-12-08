@@ -322,6 +322,19 @@ input[type="range"].lev::-moz-range-thumb {
     radial-gradient(60% 45% at 50% 30%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
     radial-gradient(130% 100% at 50% 20%, #f8f9fc 0%, #eef0f6 55%, #e6e9f1 100%);
 }
+/* iOS 26 Safari paints the status bar a solid colour when a fixed element touches the
+   top edge. On phones the layer scrolls with the page instead, so content shows
+   through under the status bar the way it does under the address bar. */
+@media (max-width: 639px) {
+  .ambient {
+    position: absolute;
+    top: 0;
+    bottom: auto;
+    height: 130lvh;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  }
+}
 .ambient > span {
   position: absolute;
   display: block;

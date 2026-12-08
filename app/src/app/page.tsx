@@ -141,7 +141,7 @@ export default function Landing() {
     <div className="relative overflow-x-hidden">
       <Ambient />
       {/* nav */}
-      <header className="pointer-events-none fixed top-0 right-0 left-0 z-30 pt-[max(12px,env(safe-area-inset-top))]">
+      <header className="pointer-events-none absolute top-0 right-0 left-0 z-30 sm:fixed pt-[max(12px,env(safe-area-inset-top))]">
         <nav className="mx-auto flex max-w-6xl items-center gap-3 px-3 md:px-5">
           <Link href="/" aria-label="Ript home" className="glass-pill pointer-events-auto flex h-12 items-center px-4">
             <Logo />

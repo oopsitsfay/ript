@@ -50,7 +50,7 @@ export function Header() {
   const lastFunding = funding[0];
 
   return (
-    <header className="pointer-events-none sticky top-0 z-20 pt-[max(10px,env(safe-area-inset-top))] pb-1">
+    <header className="pointer-events-none relative top-0 z-20 sm:sticky pt-[max(10px,env(safe-area-inset-top))] pb-1">
       <div className="mx-auto flex max-w-[1600px] items-center gap-2 px-3 md:gap-3">
         <div className="glass-pill solid pointer-events-auto flex h-12 shrink-0 items-center gap-3 px-3.5 sm:px-4">
           <Link href="/" aria-label="Ript home" className="shrink-0">
