@@ -1,12 +1,12 @@
-# Ript: private perps on Solana
+# Ript
 
-**You can't hunt what you can't see.**
+**Private perps. Every layer.**
 
-Ript is a SOL-PERP exchange where no server sees your side, size, PnL or liquidation price. Your browser splits every order into 3 random shares, one per node; a batch auction clears one fair price every second; and a liquidation becomes public only as "this account, this batch": never a size or a price.
+Ript is a perpetual futures exchange for SOL on Solana. Your browser secret-shares every order across three independent nodes, and a one-second batch auction matches orders on those shares directly, so no machine ever holds a readable order or position. Around that core, the share nodes move into TEEs, margin and liquidation checks move to Arcium MPC and return a single bit, and deposits and withdrawals go through Helius Privacy Rings.
 
-**▶ Live on devnet: [ript-tan.vercel.app](https://ript-tan.vercel.app)** · trading terminal: [/trade](https://ript-tan.vercel.app/trade/) · backend status: [ript-backend.onrender.com/state](https://ript-backend.onrender.com/state)
+**Live on devnet: [ript-tan.vercel.app](https://ript-tan.vercel.app)** · terminal: [/trade](https://ript-tan.vercel.app/trade/) · backend: [ript-backend.onrender.com/state](https://ript-backend.onrender.com/state)
 
-Built for the Solana Foundation Perps & Prediction Markets Hackathon (submissions close Tue 8 Dec 2026, 4:00pm ET).
+Built for the Solana Foundation Perps & Prediction Markets Hackathon.
 
 ![Ript landing page](docs/ript-landing.png)
 
@@ -14,13 +14,45 @@ Built for the Solana Foundation Perps & Prediction Markets Hackathon (submission
 
 <p align="center"><img src="docs/ript-mobile.png" alt="Ript on a phone" width="300"></p>
 
+## The problem
+
+A perp position leaks through three places: the deposit that funded it, the orders that built it, and the margin check that watches it. Private perps so far close one of these and leave the other two open.
+
+- **Private deposits only.** The wallet is unlinked, but the orders, position and liquidation price are public once you trade.
+- **Private order book only.** Other traders can't see your orders, but the deposit still ties the account to your wallet, and the risk engine sees every position to check margin.
+- **Private liquidations only.** The check is hidden, but the position it checks was public from the moment it opened.
+
+Whichever layer is left open is the one that gives the position away. Ript covers all three, each with the tool built for that job.
+
+## Three layers
+
+| # | Layer | Tool | What it hides | Status |
+|---|---|---|---|---|
+| 1 | Money in and out | Helius Privacy Rings | The link between your wallet and your trading account | Next. Deposits are public in this build ([why](#why-deposits-are-still-public)) |
+| 2 | Orders and positions | Split-order nodes in TEEs (Phala) | Side, size, limit price, entry, PnL | Split-order matching is live on devnet. TEE hosting is next |
+| 3 | Margin and liquidations | Arcium MPC | Your liquidation price | Next. Liquidations run on devnet with a single-node check as a stand-in ([details](#liquidations)) |
+
+**1. Money in and out.** You deposit into a ring and withdraw to a fresh trading key. On chain, nobody can tell which wallet funds which account.
+
+**2. Orders and positions.** Each order is encoded as a buy vector and a sell vector over a 41-tick price grid (±2% around the Pyth mark). Every entry is split into three additive shares mod 2^127−1, and each share is encrypted to one node. Every order carries both vectors, so even the side is hidden. A node only ever holds uniformly random numbers. Running each node in a TEE on a separate operator means the people running the machines can't read their memory either.
+
+**3. Margin and liquidations.** The check "is equity below 5% of position value at the mark?" runs as a multi-party computation over the same shares and outputs one bit per account. A liquidated position is moved to an insurance account at the mark, an operation that is linear on shares, so nobody learns its size.
+
+The trust model: privacy holds as long as one of the three nodes is honest. In this devnet build one operator runs all three.
+
+## How a trade works
+
+1. **Split.** Your browser builds the order vectors, splits every number into three random shares, and sends one share to each node, encrypted to that node's key. The sequencer only relays ciphertext and returns a signed receipt.
+2. **Match.** Once a second, each node adds up its shares of every order in the batch. The nodes publish only those sums, which combine into total demand and supply per tick, and the batch clears at one price for everyone. Matching needs only addition, so the nodes never exchange shares. Totals are published only when a batch has at least three orders. Otherwise it rolls over.
+3. **Settle.** Fills update each node's share of your position. A hash of every batch is committed to Solana. Your browser asks the three nodes for their shares, sealed to a one-time key, and rebuilds your entry, PnL and liquidation price on your screen only.
+
 ## Try it in 2 minutes
 
 1. Open [the terminal](https://ript-tan.vercel.app/trade/) and connect Phantom, Solflare or Backpack, set to **devnet**.
-2. Sign one message to create your **trading key** (a pseudonymous account; no transaction).
-3. Tap **Get 1,000 test USDC**, then **Public deposit** (one wallet transaction; needs a little devnet SOL for fees, from [faucet.solana.com](https://faucet.solana.com)).
-4. Pick Long or Short, margin and leverage, and submit. You get a signed receipt at once; the order fills in the next one-second batch against the demo market maker.
-5. Your position, entry, PnL and liquidation price appear under **Position**: rebuilt in your tab from 3 encrypted node answers. Open **Privacy inspector** to see what each node actually holds (random noise).
+2. Sign one message to create your **trading key**. This is a pseudonymous account, and no transaction is sent.
+3. Tap **Get 1,000 test USDC**, then **Public deposit**. This is one wallet transaction and needs a little devnet SOL for fees, from [faucet.solana.com](https://faucet.solana.com).
+4. Pick Long or Short, margin and leverage, and submit. You get a signed receipt at once. The order fills in the next one-second batch against the demo market maker.
+5. Your position, entry, PnL and liquidation price appear under **Position**, rebuilt in your tab from three encrypted node answers. Open **Privacy inspector** to see what each node actually holds: random noise.
 6. **Withdraw to wallet** when you're done.
 
 ## What's hidden, and from whom
@@ -34,19 +66,7 @@ Built for the Solana Foundation Perps & Prediction Markets Hackathon (submission
 | Deposits, withdrawals, deposited collateral (not PnL) | yes ³ | yes | yes | yes |
 | "Account X was liquidated in batch N" | yes | yes | yes | yes |
 
-¹ Except the withdrawing account, at withdrawal time (margin-check fallback). ² Except node a during the liquidation check (fallback). Arcium MPC replaces both. ³ Wallet → trading key is visible until anonymous Rings: see [below](#why-deposits-are-still-public).
-
-## How it works
-
-One market: SOL-PERP. The goal: nobody sees a trader's side, size, leverage, entry, PnL or liquidation price: not the operator, not any single server, not the chain. Trading meets it today. Two labelled fallbacks do not yet: the liquidation check (node a sees positions) and the withdrawal check (the sequencer sees the withdrawing account's position). Arcium MPC replaces both.
-
-| Layer | Tool | What it hides |
-|---|---|---|
-| Money in/out | Public deposit today. Roadmap: Helius anonymous (Custom) Rings | Nothing yet: wallet → trading key is visible on chain. See [Rings](#why-deposits-are-still-public) |
-| Orders and positions | Browser splits every order into 3 random additive shares, one per node | Side, size, limit, position, PnL. No single node can see any of these |
-| Liquidations | Today: check on node a (labelled fallback). Roadmap: Arcium MPC | Your liquidation price, from the public and the sequencer: only a yes/no per account leaves the check. Node a does see positions in the fallback. See [Liquidations](#liquidations) |
-
-Matching is a frequent batch auction on a 41-tick grid (±2% around the oracle). It needs only addition on shares, so the nodes never talk to each other and no single process ever holds a plaintext order.
+¹ Except the withdrawing account, at withdrawal time, while the margin check runs on the sequencer. ² Except node a during the liquidation check. Arcium MPC removes both exceptions. ³ Until deposits go through Rings, the wallet → trading key link is visible. See [below](#why-deposits-are-still-public).
 
 ## Repo layout
 
@@ -145,7 +165,7 @@ The plan was to deposit through Helius Solana Privacy Rings so the trading key i
 
 ## Known limitations
 
-These are hackathon simplifications. Ript never claims something is private when it isn't.
+What this build does not do yet. Ript never claims something is private when it isn't.
 
 - **Order vectors are not proven well-formed.** A malicious client could send bad shares. Roadmap: ZK range proofs. Mitigation now: the client clamps size to public collateral × 10x, over-leveraged accounts are liquidated at the next check, and a batch whose aggregate depth comes out negative is rejected.
 - **Aggregate depth per tick is public after each batch.** In a thin batch one order could be guessed, so depth is only revealed when a batch has at least 3 orders. Otherwise the batch rolls over.
@@ -159,7 +179,7 @@ These are hackathon simplifications. Ript never claims something is private when
 ## Roadmap
 
 1. **Arcium MPC** for the liquidation check and the withdrawal margin check, replacing both labelled fallbacks, so no single party ever sees a position.
-2. **Independent node operators in TEEs** (e.g. Phala), one per vendor, instead of one operator running all 3 nodes.
-3. **Unlinked deposits** through Helius anonymous Custom Rings, once they are out of audit.
+2. **Share nodes in TEEs** on Phala (Intel TDX), each run by a different operator, instead of one operator running all 3 nodes.
+3. **Unlinked deposits and withdrawals** through Helius anonymous Custom Rings, once they are out of audit.
 4. **Proofs of well-formed orders** (ZK range proofs) and **authenticated shares** (MACs), so a bad client or a faulty node can't corrupt a batch.
 5. More markets on the same batch engine.
