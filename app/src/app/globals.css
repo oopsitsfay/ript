@@ -700,3 +700,45 @@ html[data-theme="dark"] .wallet-adapter-modal-list .wallet-adapter-button:hover 
 .menu-item:hover {
   background: color-mix(in srgb, var(--color-text) 7%, transparent);
 }
+
+/* ---------------------------------------------------- off-white band
+ * A light sheet inside the page, in either theme: it resets the colour tokens locally. */
+html .band-light,
+html[data-theme="dark"] .band-light {
+  --color-panel: #ffffff;
+  --color-panel-2: #f1f1ed;
+  --color-line: rgba(20, 20, 16, 0.09);
+  --color-line-2: rgba(20, 20, 16, 0.18);
+  --color-mute: #55585f;
+  --color-dim: #8a8c92;
+  --color-text: #0c0c0d;
+  --color-long: #0b9a6a;
+  --color-short: #e0294a;
+  --color-accent: #0c0c0d;
+  --color-accent-2: #6d7282;
+  --color-warn: #b0650b;
+  position: relative;
+  color: var(--color-text);
+  background: #f7f6f2;
+  border-radius: 36px;
+  margin: 0 6px;
+}
+@media (min-width: 768px) {
+  html .band-light,
+  html[data-theme="dark"] .band-light {
+    border-radius: 48px;
+    margin: 0 16px;
+  }
+}
+html[data-theme="dark"] .band-light .panel {
+  box-shadow: 0 1px 2px rgba(20, 20, 16, 0.04), 0 14px 34px -16px rgba(20, 20, 16, 0.14) !important;
+}
+html[data-theme="dark"] .band-light [class*="bg-white"] { background-color: rgba(20, 20, 16, 0.05) !important; }
+.redact {
+  display: inline-block;
+  height: 0.95em;
+  vertical-align: -0.12em;
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, var(--color-text) 0 4px, color-mix(in srgb, var(--color-text) 75%, transparent) 4px 8px);
+  opacity: 0.85;
+}

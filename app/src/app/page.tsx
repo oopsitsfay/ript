@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Ambient } from "@/components/Ambient";
+import { PrivacyPreview } from "@/components/landing/PrivacyPreview";
 import { LiveStats, NoiseWall } from "@/components/landing/Live";
 import { SiteMenu } from "@/components/SiteMenu";
 
@@ -214,7 +215,22 @@ export default function Landing() {
             <LayerStack />
           </div>
         </div>
-        <div className="mx-auto max-w-6xl px-5 pb-8">
+      </section>
+
+      {/* off-white band: the private trade preview and the live market */}
+      <section className="band-light">
+        <div className="mx-auto max-w-6xl px-5 pt-16 md:pt-20">
+          <div className="label">Private at every step</div>
+          <h2 className="display mt-3 text-3xl leading-tight font-bold md:text-[2.6rem]">One trade, from deposit to withdrawal.</h2>
+          <p className="mt-4 max-w-2xl leading-relaxed text-[var(--color-mute)]">
+            Every step of a trade leaves a public trace. On Ript that trace never carries the parts that matter. Each step shows what anyone watching the
+            chain or a server sees, next to what only your browser sees.
+          </p>
+          <div className="mt-8">
+            <PrivacyPreview />
+          </div>
+        </div>
+        <div className="mx-auto max-w-6xl px-5 pt-16 pb-16 md:pb-20">
           <div className="label mb-3">The market right now</div>
           <LiveStats />
         </div>
